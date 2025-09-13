@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+/* === Purge Tailwind dari Blade dan JS === */
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* === Font utama aplikasi Cemara === */
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* === Footer: transisi saat tema berubah === */
+footer {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* === Sidebar === */
+.sidebar {
+    transition: width 0.3s ease;
+    z-index: 1020;
+    overflow-x: hidden;
+    white-space: nowrap;
+    background-color: #fff;
+}
+
+/* Warna teks sidebar default hitam + layout stabil */
+.sidebar .nav-link {
+    color: #000 !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Wrapper ikon panah agar tidak terdorong */
+.sidebar .chevron-wrapper {
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Ikon panah stabil dan bisa rotasi */
+.sidebar .chevron-wrapper .bi-chevron-down {
+    transition: transform 0.3s ease;
+}
+
+/* Sidebar collapsed (mode ikon saja) */
+.sidebar.collapsed {
+    width: 60px;
+}
+
+/* Sidebar expanded (mode penuh) */
+.sidebar.expanded {
+    width: 220px;
+}
+
+/* Label di sidebar */
+.sidebar-label {
+    transition: opacity 0.2s ease;
+}
+
+/* Hover menu sidebar */
+.sidebar .nav-link:hover {
+    background-color: #f0f0f0;
+    color: #0aa982;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* === Navbar === */
+.navbar {
+    z-index: 1030;
+    position: relative;
+}
+
+/* === Konten utama === */
+.content-area {
+    padding-bottom: 80px;
+    transition: margin-left 0.3s ease;
+}
+
+body.sidebar-collapsed .content-area {
+    margin-left: 60px;
+}
+
+body.sidebar-expanded .content-area {
+    margin-left: 220px;
+}
+
+/* Rotasi ikon saat submenu terbuka */
+.sidebar .nav-link[aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+}
