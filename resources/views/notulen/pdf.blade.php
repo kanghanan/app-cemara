@@ -83,14 +83,20 @@
 </head>
 <body>
     <div class="kop">
-        <img src="{{ public_path('images/logo-kemenag.png') }}" alt="Logo Kemenag">
-        <h2>KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
-        <p>KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
-        <p style="font-size: 10px;">
-            Jalan Pemuda KM. 03 Rembang 59218<br>
-            Telepon (0295) 691016; Faksimili (0295) 691016<br>
-            Website: rembang.kemenag.go.id; Email: kabrembang@kemenag.go.id
-        </p>
+        <div class="kop-flex">
+            <div class="logo">
+                <img src="{{ asset('images/logo-kemenag.png') }}" alt="Logo Kemenag">
+            </div>
+            <div class="kop-text">
+                <h2>KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
+                <p>KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
+                <p style="font-size: 10px;">
+                    Jalan Pemuda KM. 03 Rembang 59218<br>
+                    Telepon: (0295) 691016; Faksimili: (0295) 691016<br>
+                    Website: rembang.kemenag.go.id; Email: kabrembang@kemenag.go.id
+                </p>
+            </div>
+        </div>
         <hr style="border: 1px solid #000; margin-top: 10px;">
     </div>
 
@@ -99,7 +105,7 @@
     <div class="section">
         <div><span class="label">Judul:</span> <span class="content">{{ $notulen->tema_rapat }}</span></div>
         <div><span class="label">Hari/Tanggal:</span> <span class="content">{{ $notulen->hari }}, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</span></div>
-        <div><span class="label">Jenis Rapat:</span> <span class="content">{{ $notulen->jenis_rapat }}</span></div>
+        <div><span class="label">Jenis Rapat:</span> <span class="content">{{ $notulen->jenis_rapat_id }}</span></div>
         <div><span class="label">Tempat:</span> <span class="content">{{ $notulen->tempat_rapat }}</span></div>
         <div><span class="label">Pemimpin Rapat:</span> <span class="content">{{ $notulen->pemimpin_rapat }}</span></div>
         <div><span class="label">Peserta:</span> <span class="content">{{ $notulen->peserta_rapat }}</span></div>

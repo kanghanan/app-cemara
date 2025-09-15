@@ -4,18 +4,22 @@
 
 @section('content')
 <div class="container py-4">
-    {{-- Heading sejajar dengan paragraf --}}
     <div class="px-md-2 px-lg-3">
+        {{-- Breadcrumb navigasi --}}
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tentang</li>
+            </ol>
+        </nav>
+
         <h3 class="mb-4 fw-bold">Tentang CEMARA</h3>
-    </div>
 
-    {{-- Logo Cemara di tengah --}}
-    <div class="text-center mb-4">
-        <img src="{{ asset('images/logo-cemara.png') }}" alt="Logo CEMARA" height="80">
-    </div>
+        {{-- Logo Cemara di tengah --}}
+        <div class="text-center mb-4">
+            <img src="{{ asset('images/logo-cemara.png') }}" alt="Logo CEMARA" height="80">
+        </div>
 
-    {{-- Paragraf tetap rata kiri --}}
-    <div class="px-md-2 px-lg-3">
         <p>
             Aplikasi CEMARA atau Catatan Elektronik Manajemen Arsip adalah sistem pencatatan notulen rapat berbasis website yang dikembangkan oleh Kementerian Agama Kabupaten Rembang.
         </p>

@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  body {
+    @apply pt-[56px] bg-gray-50 font-sans;
+  }
+
+  footer {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .sidebar {
+    @apply w-[220px] bg-white overflow-x-hidden whitespace-nowrap transition-all duration-300 z-[1020];
+  }
+
+  .sidebar.collapsed {
+    @apply w-[60px];
+  }
+
+  .sidebar.expanded {
+    @apply w-[220px];
+  }
+
+  .sidebar .nav-link {
+    @apply text-black flex justify-between items-center hover:bg-gray-100 hover:text-cemara transition-colors duration-200;
+  }
+
+  .sidebar .chevron-wrapper {
+    @apply w-5 text-center flex-shrink-0;
+  }
+
+  .sidebar .chevron-wrapper .bi-chevron-down {
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar .nav-link[aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-label {
+    transition: opacity 0.2s ease;
+  }
+
+  .navbar {
+    @apply fixed top-0 w-full z-[1030] bg-white shadow;
+  }
+
+  .content-area {
+    @apply pb-20 transition-all duration-300;
+  }
+
+  body.sidebar-collapsed .content-area {
+    margin-left: 60px;
+  }
+
+  body.sidebar-expanded .content-area {
+    margin-left: 220px;
+  }
+}

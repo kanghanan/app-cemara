@@ -13,13 +13,14 @@ class Notulen extends Model
     protected $fillable = [
         'rapat_id',
         'user_id',
+        'seksi',
         'deskripsi',
         'hari',
         'tanggal',
         'pemimpin_rapat',
         'peserta_rapat',
         'tempat_rapat',
-        'jenis_rapat',
+        'jenis_rapat_id',
         'tema_rapat',
         'narasumber',
         'isi',
@@ -41,5 +42,11 @@ class Notulen extends Model
     public function rapat()
     {
         return $this->belongsTo(Rapat::class);
+    }
+
+    // Relasi: notulen terkait dengan satu jenis rapat
+    public function jenisRapat()
+    {
+        return $this->belongsTo(JenisRapat::class);
     }
 }

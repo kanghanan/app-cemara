@@ -5,6 +5,14 @@
 @section('content')
 <div class="container py-4">
     <div class="px-md-2 px-lg-3">
+        {{-- Breadcrumb navigasi --}}
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Privasi</li>
+            </ol>
+        </nav>
+
         <h3 class="mb-4 fw-bold">Kebijakan Privasi</h3>
         <p>
             Aplikasi CEMARA menghormati dan menghargai privasi pengguna. Kami berkomitmen untuk menjaga kerahasiaan seluruh data yang Anda input ke dalam sistem ini.

@@ -5,16 +5,18 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Notulen;
 use App\Models\Dokumentasi;
+use App\Models\Rapat;
+use App\Models\JenisRapat;
+use App\Models\Seksi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\NotulenBulananExport;
 
 class NotulenController extends Controller
 {
-    // Menampilkan daftar notulen dengan filter
     public function index(Request $request)
     {
-        $query = Notulen::with('user')->latest();
+        $query = Notulen::with(['user', 'jenisRapat'])->latest();
 
         if ($request->filled('tanggal')) {
             $query->whereDate('tanggal', $request->tanggal);
@@ -29,13 +31,13 @@ class NotulenController extends Controller
         }
 
         if ($request->filled('jenis_rapat')) {
-            $query->where('jenis_rapat', 'like', '%' . $request->jenis_rapat . '%');
+            $query->whereHas('jenisRapat', function ($q) use ($request) {
+                $q->where('nama', 'like', '%' . $request->jenis_rapat . '%');
+            });
         }
 
         if ($request->filled('seksi')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('seksi', $request->seksi);
-            });
+            $query->where('seksi', $request->seksi);
         }
 
         if ($request->filled('narasumber')) {
@@ -47,29 +49,42 @@ class NotulenController extends Controller
         return view('notulen.index', compact('notulens'));
     }
 
-    // Menampilkan form input notulen
     public function create()
     {
-        return view('notulen.create');
+        $user = auth()->user();
+        $rapat = Rapat::where('seksi', $user->seksi)->get();
+        $jenisRapatList = JenisRapat::orderBy('nama')->get();
+        $daftarSeksi = Seksi::orderBy('nama')->get();
+
+        return view('notulen.create', compact('rapat', 'jenisRapatList', 'daftarSeksi'));
     }
 
-    // Menyimpan notulen dan dokumentasi
     public function store(Request $request)
     {
         $request->validate([
-            'tema_rapat' => 'required',
-            'deskripsi' => 'required',
-            'hari' => 'required',
+            'tema_rapat' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'hari' => 'required|string|max:20',
             'tanggal' => 'required|date',
-            'pemimpin_rapat' => 'required',
-            'peserta_rapat' => 'required',
-            'tempat_rapat' => 'required',
-            'jenis_rapat' => 'required',
-            'isi' => 'required',
-            'narasumber' => 'nullable',
+            'pemimpin_rapat' => 'required|string|max:255',
+            'peserta_rapat' => 'required|string',
+            'tempat_rapat' => 'required|string|max:255',
+            'jenis_rapat_id' => 'required|exists:jenis_rapats,id',
+            'isi' => 'required|string',
+            'narasumber' => 'nullable|string',
+            'rapat_id' => 'nullable|exists:rapats,id',
             'dokumentasi' => 'required|array|min:1',
             'dokumentasi.*' => 'image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        $user = auth()->user();
+
+        if ($request->filled('rapat_id')) {
+            $rapat = Rapat::findOrFail($request->rapat_id);
+            if ($rapat->seksi !== $user->seksi) {
+                abort(403, 'Anda tidak memiliki akses untuk menulis notulen di seksi ini.');
+            }
+        }
 
         $notulen = Notulen::create([
             'tema_rapat' => $request->tema_rapat,
@@ -79,43 +94,40 @@ class NotulenController extends Controller
             'pemimpin_rapat' => $request->pemimpin_rapat,
             'peserta_rapat' => $request->peserta_rapat,
             'tempat_rapat' => $request->tempat_rapat,
-            'jenis_rapat' => $request->jenis_rapat,
+            'jenis_rapat_id' => $request->jenis_rapat_id,
             'isi' => $request->isi,
             'narasumber' => $request->narasumber,
-            'user_id' => auth()->id(),
+            'rapat_id' => $request->rapat_id,
+            'user_id' => $user->id,
+            'seksi' => $user->seksi,
         ]);
 
         foreach ($request->file('dokumentasi') as $file) {
             $path = $file->store('dokumentasi', 'public');
-
-            $notulen->dokumentasi()->create([
-                'path' => $path,
-            ]);
+            $notulen->dokumentasi()->create(['path' => $path]);
         }
 
         return redirect()->route('notulen.index')->with('success', 'Notulen berhasil disimpan.');
     }
 
-    // Menampilkan preview PDF notulen di browser
     public function previewPdf($id)
     {
-        $notulen = Notulen::with(['user', 'dokumentasi'])->findOrFail($id);
+        $notulen = Notulen::with(['user', 'dokumentasi', 'jenisRapat'])->findOrFail($id);
 
         $pdf = Pdf::loadView('notulen.pdf', compact('notulen'))
                   ->setPaper('a4', 'portrait')
                   ->setOptions([
-                      'defaultFont' => 'tahoma',
+                      'isRemoteEnabled' => true,
                       'isHtml5ParserEnabled' => true,
-                      'isRemoteEnabled' => false,
+                      'defaultFont' => 'tahoma',
                   ]);
 
         return $pdf->stream('preview-notulen-' . $notulen->id . '.pdf');
     }
 
-    // Ekspor daftar notulen ke PDF berdasarkan filter
     public function exportListPdf(Request $request)
     {
-        $query = Notulen::with('user')->latest();
+        $query = Notulen::with(['user', 'jenisRapat'])->latest();
 
         if ($request->filled('q')) {
             $query->where(function ($q) use ($request) {
@@ -140,13 +152,13 @@ class NotulenController extends Controller
         }
 
         if ($request->filled('jenis_rapat')) {
-            $query->where('jenis_rapat', 'like', '%' . $request->jenis_rapat . '%');
+            $query->whereHas('jenisRapat', function ($q) use ($request) {
+                $q->where('nama', 'like', '%' . $request->jenis_rapat . '%');
+            });
         }
 
         if ($request->filled('seksi')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('seksi', $request->seksi);
-            });
+            $query->where('seksi', $request->seksi);
         }
 
         if ($request->filled('narasumber')) {
@@ -158,9 +170,9 @@ class NotulenController extends Controller
         $pdf = Pdf::loadView('notulen.list-pdf', compact('notulens'))
                   ->setPaper('a4', 'portrait')
                   ->setOptions([
-                      'defaultFont' => 'tahoma',
+                      'isRemoteEnabled' => true,
                       'isHtml5ParserEnabled' => true,
-                      'isRemoteEnabled' => false,
+                      'defaultFont' => 'tahoma',
                   ]);
 
         return $pdf->stream('daftar-notulen.pdf');
@@ -181,15 +193,12 @@ class NotulenController extends Controller
         }
 
         if ($request->filled('seksi')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('seksi', $request->seksi);
-            });
+            $query->where('seksi', $request->seksi);
         }
 
         $perSeksi = $query->clone()
-            ->join('users', 'notulens.user_id', '=', 'users.id')
-            ->selectRaw('users.seksi, COUNT(*) as total')
-            ->groupBy('users.seksi')
+            ->selectRaw('seksi, COUNT(*) as total')
+            ->groupBy('seksi')
             ->get();
 
         $perBulan = $query->clone()

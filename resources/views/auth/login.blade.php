@@ -67,9 +67,9 @@
 
         <div class="text-center mt-4 text-muted" style="font-size: 0.85rem;">
             © {{ date('Y') }} Kementerian Agama Kabupaten Rembang<br>
-            <a href="#" class="text-decoration-none me-2">Tentang</a>
-            <a href="#" class="text-decoration-none me-2">Kontak</a>
-            <a href="#" class="text-decoration-none">Privasi</a>
+            <a href="{{ route('tentang') }}" class="text-decoration-none me-2">Tentang</a>
+            <a href="{{ route('kontak') }}" class="text-decoration-none me-2">Kontak</a>
+            <a href="{{ route('privasi') }}" class="text-decoration-none">Privasi</a>
         </div>
     </div>
 </div>
