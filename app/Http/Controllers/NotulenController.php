@@ -10,6 +10,8 @@ use App\Models\JenisRapat;
 use App\Models\Seksi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 use App\Exports\NotulenBulananExport;
 
 class NotulenController extends Controller
@@ -73,7 +75,7 @@ class NotulenController extends Controller
             'isi' => 'required|string',
             'narasumber' => 'nullable|string',
             'rapat_id' => 'nullable|exists:rapats,id',
-            'dokumentasi' => 'required|array|min:1',
+            'dokumentasi' => 'required|array|min:1|max:5',
             'dokumentasi.*' => 'image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -103,7 +105,17 @@ class NotulenController extends Controller
         ]);
 
         foreach ($request->file('dokumentasi') as $file) {
-            $path = $file->store('dokumentasi', 'public');
+            $image = Image::make($file)
+                ->resize(1024, null, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                })
+                ->encode('jpg', 75);
+
+            $filename = uniqid() . '.jpg';
+            $path = 'dokumentasi/' . $filename;
+            Storage::disk('public')->put($path, $image);
+
             $notulen->dokumentasi()->create(['path' => $path]);
         }
 

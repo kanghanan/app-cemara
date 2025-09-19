@@ -112,7 +112,7 @@
 
         {{-- Dokumentasi Foto --}}
         <div class="mb-3">
-            <label for="dokumentasi" class="form-label"><b>Upload Dokumentasi (Foto)</b></label>
+            <label for="dokumentasi" class="form-label"><b>Upload Dokumentasi (Max. 5 Foto)</b></label>
             <input type="file" name="dokumentasi[]" class="form-control" multiple accept="image/*" onchange="previewImages(event)">
             <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2"></div>
         </div>
