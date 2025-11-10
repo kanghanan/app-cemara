@@ -1,5 +1,7 @@
 @php
     use App\Helpers\SidebarHelper;
+    use Illuminate\Support\Str;
+
     $menus = config('sidebar');
 @endphp
 
@@ -7,16 +9,31 @@
     <div class="sidebar-inner p-3">
         <ul class="nav flex-column sidebar-nav">
             @foreach ($menus as $menu)
-                @if (auth()->check() && in_array(auth()->user()->role, $menu['roles']))
-                    @php
-                        $menuId = 'submenu-' . Str::slug($menu['label'], '-');
-                        $isGroupActive = SidebarHelper::isActiveGroup(array_column($menu['submenu'] ?? [], 'route'));
-                        $hasSubmenu = isset($menu['submenu']) && is_array($menu['submenu']);
-                    @endphp
+                @continue(!auth()->check() || !in_array(auth()->user()->role, $menu['roles'] ?? []))
 
+                @php
+                    $menuId = 'submenu-' . Str::slug($menu['label'], '-');
+                    $hasSubmenu = !empty($menu['submenu']) && is_array($menu['submenu']);
+
+                    // Filter submenu berdasarkan role
+                    $filteredSubmenu = $hasSubmenu
+                        ? array_filter($menu['submenu'], fn($sub) =>
+                            Route::has($sub['route']) &&
+                            in_array(auth()->user()->role, $sub['roles'] ?? [])
+                        )
+                        : [];
+
+                    $isGroupActive = $hasSubmenu
+                        ? SidebarHelper::isActiveGroup(array_column($filteredSubmenu, 'route'))
+                        : SidebarHelper::isActive($menu['route'] ?? '');
+                @endphp
+
+                {{-- Tampilkan menu jika ada route langsung atau submenu yang lolos filter --}}
+                @if (!$hasSubmenu || count($filteredSubmenu) > 0)
                     <li class="nav-item">
                         @if ($hasSubmenu)
-                            <a class="nav-link d-flex justify-content-between align-items-center {{ $isGroupActive ? 'active' : '' }}"
+                            {{-- MAIN MENU GROUP --}}
+                            <a class="nav-link main-menu d-flex justify-content-between align-items-center {{ $isGroupActive ? 'active' : '' }}"
                                data-bs-toggle="collapse" href="#{{ $menuId }}" role="button"
                                aria-expanded="{{ $isGroupActive ? 'true' : 'false' }}"
                                aria-controls="{{ $menuId }}">
@@ -24,29 +41,27 @@
                                     <i class="bi {{ $menu['icon'] }}"></i>
                                     <span class="sidebar-label">{{ $menu['label'] }}</span>
                                 </div>
-                                <div class="chevron-wrapper">
-                                    <i class="bi bi-chevron-down"></i>
-                                </div>
+                                <i class="bi bi-chevron-down"></i>
                             </a>
 
+                            {{-- SUBMENU --}}
                             <div class="collapse {{ $isGroupActive ? 'show' : '' }}" id="{{ $menuId }}">
                                 <ul class="nav flex-column sidebar-subnav ps-3 pt-1">
-                                    @foreach ($menu['submenu'] as $sub)
-                                        @if (Route::has($sub['route']))
-                                            <li class="nav-item">
-                                                <a href="{{ route($sub['route']) }}"
-                                                   class="nav-link d-flex align-items-center {{ SidebarHelper::isActive($sub['route']) }}">
-                                                    <i class="bi {{ $sub['icon'] }}"></i>
-                                                    <span class="ms-2 sidebar-label">{{ $sub['label'] }}</span>
-                                                </a>
-                                            </li>
-                                        @endif
+                                    @foreach ($filteredSubmenu as $sub)
+                                        <li class="nav-item">
+                                            <a href="{{ route($sub['route']) }}"
+                                               class="nav-link submenu-link d-flex align-items-center {{ SidebarHelper::isActive($sub['route']) }}">
+                                                <i class="bi {{ $sub['icon'] }}"></i>
+                                                <span class="ms-2 sidebar-label">{{ $sub['label'] }}</span>
+                                            </a>
+                                        </li>
                                     @endforeach
                                 </ul>
                             </div>
                         @elseif(isset($menu['route']) && Route::has($menu['route']))
+                            {{-- MAIN MENU SINGLE --}}
                             <a href="{{ route($menu['route']) }}"
-                               class="nav-link d-flex align-items-center {{ SidebarHelper::isActive($menu['route']) }}">
+                               class="nav-link main-menu d-flex align-items-center {{ SidebarHelper::isActive($menu['route']) }}">
                                 <i class="bi {{ $menu['icon'] }}"></i>
                                 <span class="ms-2 sidebar-label">{{ $menu['label'] }}</span>
                             </a>

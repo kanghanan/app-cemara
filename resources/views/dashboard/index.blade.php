@@ -17,31 +17,29 @@
         </div>
     </div>
 
-    @if($user->role == 'admin')
-    <!-- Kartu: Jumlah User -->
+    <!-- Kartu: Rapat Terlaksana -->
     <div class="col-md-4">
         <div class="card border-primary mb-3 shadow-sm">
             <div class="card-body">
-                <h5 class="card-title">Jumlah User</h5>
-                <p class="card-text fs-4">{{ $jumlahUser }}</p>
+                <h5 class="card-title">Rapat Terlaksana</h5>
+                <p class="card-text fs-4">{{ $jumlahRapatTerlaksana }}</p>
             </div>
         </div>
     </div>
 
-    <!-- Kartu: Seksi Terdaftar -->
+    <!-- Kartu: Rapat Mendatang -->
     <div class="col-md-4">
         <div class="card border-warning mb-3 shadow-sm">
             <div class="card-body">
-                <h5 class="card-title">Seksi Terdaftar</h5>
-                <p class="card-text fs-4">{{ $jumlahSeksi }}</p>
+                <h5 class="card-title">Rapat Mendatang</h5>
+                <p class="card-text fs-4">{{ $jumlahRapatMendatang }}</p>
             </div>
         </div>
     </div>
-    @endif
 </div>
 
 <!-- Statistik Rapat -->
-@if($user->role === 'admin')
+@if(in_array($user->role, ['admin', 'pimpinan', 'sekretaris', 'notulis']))
 <div class="mt-5">
     <h5 class="fw-bold">Statistik Rapat</h5>
     <div class="row">
@@ -79,15 +77,16 @@
 
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@if(in_array($user->role, ['admin', 'pimpinan', 'sekretaris', 'notulis']))
 <script>
     const ctx = document.getElementById('grafikSeksi').getContext('2d');
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: {!! json_encode($rekapSeksi->keys()->toArray()) !!}
+            labels: {!! json_encode($rekapSeksi->keys()->toArray()) !!},
             datasets: [{
                 label: 'Jumlah Rapat',
-                data: {!! json_encode($rekapSeksi->values()->toArray()) !!}
+                data: {!! json_encode($rekapSeksi->values()->toArray()) !!},
                 backgroundColor: '#198754',
                 borderRadius: 4
             }]
@@ -104,4 +103,5 @@
         }
     });
 </script>
+@endif
 @endsection

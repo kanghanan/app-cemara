@@ -24,7 +24,7 @@ class UserController
         // Validasi input
         $request->validate([
             'role' => 'required',
-            'seksi' => 'nullable|string',
+            'seksi_id' => 'nullable|string',
             'password' => 'nullable|string|min:6',
         ]);
 
@@ -33,8 +33,8 @@ class UserController
 
         // Siapkan data untuk update
         $data = [
-            'role' => $request->role,
-            'seksi' => $request->seksi,
+            'role'     => $request->role,
+            'seksi_id' => $request->seksi,
         ];
 
         // Jika password diisi, hash dan simpan

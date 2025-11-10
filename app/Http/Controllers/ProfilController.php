@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
+use App\Models\Seksi;
 
 class ProfilController extends Controller
 {
@@ -18,7 +19,9 @@ class ProfilController extends Controller
     public function edit()
     {
         $user = auth()->user();
-        return view('profil.edit', compact('user'));
+        $daftarSeksi = Seksi::orderBy('nama')->get();
+
+        return view('profil.edit', compact('user', 'daftarSeksi'));
     }
 
     public function update(Request $request)
@@ -27,12 +30,12 @@ class ProfilController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:100',
-            'seksi' => 'nullable|string|max:50',
+            'seksi_id' => 'nullable|exists:seksi,id',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
         $user->name = $request->name;
-        $user->seksi = $request->seksi;
+        $user->seksi_id = $request->seksi_id;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
@@ -62,9 +65,9 @@ class ProfilController extends Controller
             }
 
             // Crop & kompres gambar baru
-            $image = Image::make($request->file('photo'))
-                ->fit(300, 300) // Crop jadi square
-                ->encode('jpg', 80); // Kompres ke 80%
+            $image = Image::read($request->file('photo'))
+                ->fit(300, 300)
+                ->encode('jpg', 80);
 
             $filename = 'avatars/' . uniqid() . '.jpg';
             Storage::disk('public')->put($filename, $image);

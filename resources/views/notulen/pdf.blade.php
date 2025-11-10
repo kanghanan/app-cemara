@@ -4,37 +4,46 @@
     <meta charset="UTF-8">
     <title>Notulensi Rapat - {{ $notulen->tema_rapat }}</title>
     <style>
+        @page {
+            margin: 30px 85px 40px 85px;
+        }
+
         @font-face {
-            font-family: 'Tahoma';
-            src: url('{{ storage_path('fonts/tahoma.ttf') }}') format('truetype');
+            font-family: 'Arial';
+            src: url('{{ public_path('fonts/arial.ttf') }}') format('truetype');
         }
 
         body {
-            font-family: 'Tahoma', sans-serif;
-            font-size: 12px;
-            line-height: 1.6;
-            margin: 40px;
+            font-family: 'Arial', sans-serif;
+            font-size: 11px;
+            line-height: 1.25;
+            margin: 0;
         }
 
         .kop {
-            text-align: center;
             margin-bottom: 20px;
         }
 
-        .kop img {
-            height: 60px;
-            margin-bottom: 5px;
+        .kop-flex {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
         }
 
-        .kop h2 {
+        .logo img {
+            height: 70px;
+        }
+
+        .kop-text h2 {
             margin: 0;
             font-size: 16px;
             font-weight: bold;
         }
 
-        .kop p {
+        .kop-text p {
             margin: 0;
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .judul {
@@ -60,17 +69,29 @@
             display: inline-block;
         }
 
-        .box {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin-top: 5px;
+        .box pre {
+            margin: 0;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: 1.25;
             white-space: pre-wrap;
         }
 
+        .dokumentasi {
+            page-break-inside: avoid;
+            margin-top: 20px;
+        }
+
+        .foto-wrapper {
+            text-align: center;
+            margin-top: 10px;
+        }
+
         .foto {
-            width: 120px;
+            max-width: 60%;
+            height: auto;
             margin: 5px;
-            border: 1px solid #ccc;
+            border: 2px solid #ccc;
         }
 
         .footer {
@@ -79,18 +100,35 @@
             text-align: center;
             color: #888;
         }
+
+        .ttd {
+            margin-top: 40px;
+        }
+
+        .ttd table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .ttd td {
+            width: 50%;
+            padding-left: 40px;
+            padding-right: 40px;
+            vertical-align: top;
+            text-align: left;
+        }
     </style>
 </head>
 <body>
     <div class="kop">
         <div class="kop-flex">
             <div class="logo">
-                <img src="{{ asset('images/logo-kemenag.png') }}" alt="Logo Kemenag">
+                <img src="{{ $logoBase64 }}" alt="Logo Kemenag">
             </div>
             <div class="kop-text">
-                <h2>KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
-                <p>KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
-                <p style="font-size: 10px;">
+                <h2 style="text-align: center;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
+                <p style="text-align: center;">KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
+                <p style="font-size: 10px; text-align: center;">
                     Jalan Pemuda KM. 03 Rembang 59218<br>
                     Telepon: (0295) 691016; Faksimili: (0295) 691016<br>
                     Website: rembang.kemenag.go.id; Email: kabrembang@kemenag.go.id
@@ -103,43 +141,65 @@
     <div class="judul">NOTULENSI RAPAT</div>
 
     <div class="section">
-        <div><span class="label">Judul:</span> <span class="content">{{ $notulen->tema_rapat }}</span></div>
-        <div><span class="label">Hari/Tanggal:</span> <span class="content">{{ $notulen->hari }}, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</span></div>
-        <div><span class="label">Jenis Rapat:</span> <span class="content">{{ $notulen->jenis_rapat_id }}</span></div>
-        <div><span class="label">Tempat:</span> <span class="content">{{ $notulen->tempat_rapat }}</span></div>
-        <div><span class="label">Pemimpin Rapat:</span> <span class="content">{{ $notulen->pemimpin_rapat }}</span></div>
-        <div><span class="label">Peserta:</span> <span class="content">{{ $notulen->peserta_rapat }}</span></div>
-        @if($notulen->narasumber)
-            <div><span class="label">Narasumber:</span> <span class="content">{{ $notulen->narasumber }}</span></div>
-        @endif
-    </div>
+        <h4>I. Pendahuluan</h4>
+        <div>{{ $notulen->deskripsi }}</div>
+    </div>    
 
     <div class="section">
-        <h3>Pendahuluan</h3>
-        <div class="box">{{ $notulen->deskripsi }}</div>
+        <h4>II. Jadwal Kegiatan</h4>
+        <div><span class="label">Judul</span> <span class="content">: {{ $notulen->judul_rapat ?? '—' }}</span></div>
+        <div><span class="label">Tema</span> <span class="content">: {{ $notulen->tema_rapat ?? '—' }}</span></div>
+        <div><span class="label">Hari/Tanggal</span> 
+            <span class="content">: {{ $notulen->hari }}, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</span>
+        </div>
+        <div><span class="label">Jam</span> 
+            <span class="content">: {{ $jam_mulai }} - {{ $jam_selesai }}</span>
+        </div>
+        <div><span class="label">Jenis Rapat</span> 
+            <span class="content">: {{ $notulen->jenisRapat->nama ?? '—' }}</span>
+        </div>
+        <div><span class="label">Tempat</span> <span class="content">: {{ $notulen->tempat_rapat }}</span></div>
+        <div><span class="label">Pemimpin Rapat</span> <span class="content">: {{ $notulen->pemimpin_rapat }}</span></div>
+        <div><span class="label">Peserta</span> <span class="content">: {{ $notulen->peserta_rapat }}</span></div>
     </div>
 
+    @if($notulen->narasumber)
     <div class="section">
-        <h3>Isi Notulensi</h3>
-        <div class="box">{!! nl2br(e($notulen->isi)) !!}</div>
-    </div>
-
-    @if($notulen->dokumentasi->count())
-    <div class="section">
-        <h3>Dokumentasi</h3>
-        @foreach($notulen->dokumentasi as $foto)
-            <img src="{{ storage_path('app/public/' . $foto->path) }}" class="foto">
-        @endforeach
+        <h4>III. Narasumber</h4>
+        <div>{!! nl2br(e($notulen->narasumber)) !!}</div>
     </div>
     @endif
 
-    <div class="section" style="text-align: right;">
-        <p>Notulis: {{ $notulen->user->name ?? '—' }}</p>
-        <p>Rembang, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</p>
+    <div class="section">
+        <h4>IV. Isi Notulensi</h4>
+        <div class="box"><pre>{{ $notulen->isi }}</pre></div>
     </div>
 
-    <div class="footer">
-        &copy; {{ date('Y') }} Kementerian Agama Kabupaten Rembang
+    @if($notulen->dokumentasi->count())
+    <div class="section dokumentasi">
+        <h4>V. Dokumentasi</h4>
+        <div class="foto-wrapper">
+            @foreach($notulen->dokumentasi as $foto)
+                <img src="{{ asset('storage/' . $foto->path) }}" class="foto">
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    <div class="section ttd">
+        <table>
+            <tr>
+                <td>
+                    <br>Kepala,<br><br><br><br><br>
+                    <u><b>Moh. Mukson</b></u>
+                </td>
+                <td>
+                    Rembang, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}<br>
+                    Notulis,<br><br><br><br><br>
+                    <u><b>{{ $notulen->nama_notulis ?? '—' }}</b></u>
+                </td>
+            </tr>
+        </table>
     </div>
 </body>
 </html>

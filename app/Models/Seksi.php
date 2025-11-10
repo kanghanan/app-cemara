@@ -11,11 +11,20 @@ class Seksi extends Model
 
     protected $table = 'seksi';
 
-    protected $fillable = ['nama', 'keterangan'];
+    protected $fillable = ['nama', 'deskripsi', 'kasi', 'nip'];
 
-    // Relasi jika notulen terhubung ke seksi
     public function notulens()
     {
         return $this->hasMany(Notulen::class);
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function getLabelAttribute()
+    {
+        return $this->nama . ' - ' . ($this->deskripsi ?? '');
     }
 }

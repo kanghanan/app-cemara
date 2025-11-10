@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="content-wrapper">
+<div class="container">
     {{-- Breadcrumb --}}
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">Notulen</a></li>
-            <li class="breadcrumb-item active" aria-current="page"><a href="{{ route('notulen.index') }}">Tambah</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><a href="{{ route('notulen.create') }}">Tambah</a></li>
         </ol>
     </nav>
 
@@ -32,51 +32,79 @@
         {{-- Pendahuluan --}}
         <div class="mb-3">
             <label for="deskripsi" class="form-label"><b>Pendahuluan</b></label>
-            <textarea name="deskripsi" class="form-control" rows="3" required>{{ old('deskripsi') }}</textarea>
+            <textarea name="deskripsi" class="form-control" rows="3" required>{{ is_array(old('deskripsi')) ? '' : old('deskripsi') }}</textarea>
+        </div>
+
+        <!-- Judul & Tema-->
+        <div class="row">
+            {{-- Judul --}}
+            <div class="col-md-6 mb-3">
+                <label for="judul_rapat" class="form-label"><b>Judul Rapat</b></label>
+                <input type="text" name="judul_rapat" class="form-control" value="{{ is_array(old('judul_rapat')) ? '' : old('judul_rapat') }}" required>
+            </div>
+            {{-- Tema --}}
+            <div class="col-md-6 mb-3">
+                <label for="tema_rapat" class="form-label"><b>Tema Rapat</b></label>
+                <input type="text" name="tema_rapat" class="form-control" value="{{ is_array(old('tema_rapat')) ? '' : old('tema_rapat') }}" required>
+            </div>
         </div>
 
         {{-- Jadwal Kegiatan --}}
         <div class="row">
             <div class="col-md-3 mb-3">
                 <label for="hari" class="form-label"><b>Hari</b></label>
-                {{-- <input type="text" name="hari" class="form-control" value="{{ old('hari') }}" required> --}}
-                <select name="hari" class="form-select" required>
-                    <option value="" disabled selected>Pilih hari...</option>
+                <select name="hari" id="hari" class="form-select" required>
+                    <option value="" disabled {{ old('hari') ? '' : 'selected' }}>Pilih hari...</option>
                     @foreach (['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'] as $hari)
-                        <option value="{{ $hari }}" {{ old('hari') == $hari ? 'selected' : '' }}>{{ $hari }}</option>
+                        <option value="{{ $hari }}" {{ old('hari') === $hari ? 'selected' : '' }}>
+                            {{ $hari }}
+                        </option>
                     @endforeach
                 </select>
+                @error('hari')
+                    <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
             </div>
+        
+
             <div class="col-md-3 mb-3">
                 <label for="tanggal" class="form-label"><b>Tanggal</b></label>
                 <!-- <input type="date" name="tanggal" class="form-control" value="{{ old('tanggal') }}" required> -->
-                <input type="text" name="tanggal" class="form-control" id="tanggal" required>
+                <input type="date" name="tanggal" class="form-control" value="{{ is_array(old('tanggal')) ? '' : old('tanggal') }}" required>
             </div>
-            <div class="col-md-6 mb-3">
-                <label for="pemimpin_rapat" class="form-label"><b>Pemimpin Rapat</b></label>
-                <input type="text" name="pemimpin_rapat" class="form-control" value="{{ old('pemimpin_rapat') }}" required>
+            <div class="col-md-3 mb-3">
+                <label for="jam_mulai" class="form-label"><b>Jam Mulai</b></label>
+                <input type="time" name="jam_mulai" class="form-control" value="{{ is_array(old('jam_mulai')) ? '' : old('jam_mulai') }}" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label for="jam_selesai" class="form-label"><b>Jam Selesai</b></label>
+                <input type="time" name="jam_selesai" class="form-control" value="{{ is_array(old('jam_selesai')) ? '' : old('jam_selesai') }}" required>
             </div>
         </div>
 
         {{-- Narasumber --}}
-        <div>
-            <div class="mb-3">
+        <div class = 'row'>
+            <div class="col-md-6 mb-3">
                 <label for="narasumber" class="form-label"><b>Narasumber</b></label>
-                <textarea name="narasumber" class="form-control" rows="2">{{ old('narasumber') }}</textarea>
+                <textarea name="narasumber" class="form-control" rows="2">{{ is_array(old('narasumber')) ? '' : old('narasumber') }}</textarea>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="pemimpin_rapat" class="form-label"><b>Pemimpin Rapat</b></label>
+                <input type="text" name="pemimpin_rapat" class="form-control" value="{{ is_array(old('pemimpin_rapat')) ? '' : old('pemimpin_rapat') }}" required>
             </div>
         </div>
         {{-- Peserta Rapat --}}
         <div>
             <div class="mb-3">
                 <label for="peserta_rapat" class="form-label"><b>Peserta Rapat</b></label>
-                <textarea name="peserta_rapat" class="form-control" rows="2" required>{{ old('peserta_rapat') }}</textarea>
+                <textarea name="peserta_rapat" class="form-control" rows="2" required>{{ is_array(old('peserta_rapat')) ? '' : old('peserta_rapat') }}</textarea>
             </div>
         </div>
         {{-- Lokasi & Jenis Rapat --}}
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label for="tempat_rapat" class="form-label"><b>Tempat Rapat</b></label>
-                <input type="text" name="tempat_rapat" class="form-control" value="{{ old('tempat_rapat') }}" required>
+                <input type="text" name="tempat_rapat" class="form-control" value="{{ is_array(old('tempat_rapat')) ? '' : old('tempat_rapat') }}" required>
             </div>
             <div class="col-md-6 mb-3">
                 <label for="jenis_rapat_id" class="form-label"><b>Jenis Rapat</b></label>
@@ -84,7 +112,8 @@
                 <select name="jenis_rapat_id" class="form-select" required>
                     <option value="" disabled selected>Pilih jenis rapat...</option>
                     @foreach ($jenisRapatList as $jenis)
-                        <option value="{{ $jenis->id }}" {{ old('jenis_rapat_id') == $jenis->id ? 'selected' : '' }}>
+                        @php $jenisOld = old('jenis_rapat_id'); @endphp
+                        <option value="{{ $jenis->id }}" {{ is_array($jenisOld) ? '' : ($jenisOld == $jenis->id ? 'selected' : '') }}>
                             {{ $jenis->nama }}
                         </option>
                     @endforeach
@@ -92,53 +121,190 @@
             </div>
         </div>
 
-        {{-- Tema Rapat --}}
-        <div class="mb-3">
-            <label for="tema_rapat" class="form-label"><b>Tema Rapat</b></label>
-            <input type="text" name="tema_rapat" class="form-control" value="{{ old('tema_rapat') }}" required>
-        </div>
-
         {{-- Isi Notulensi --}}
         <div class="mb-3">
             <label for="isi" class="form-label"><b>Isi Notulensi</b></label>
-            <textarea name="isi" class="form-control" rows="6" required>{{ old('isi') }}</textarea>
+            <textarea name="isi" class="form-control @error('isi') is-invalid @enderror" rows="8" required>{{ is_array(old('isi')) ? '' : old('isi') }}</textarea>
+            @error('isi')
+                <div class="text-danger mt-1">{{ $message }}</div>
+            @enderror
         </div>
 
-        {{-- Seksi --}}
-        <div class="mb-3">
-            <label class="form-label"><b>Seksi</b></label>
-            <input type="text" class="form-control" value="{{ auth()->user()->seksi }}" readonly>
+
+        {{-- Seksi & Nama Notulis --}}
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label"><b>Seksi/Gara</b></label>
+                @php
+                    $user = Auth::user();
+                    $role = $user->role; // misal: 'admin', 'sekretaris', 'notulis', 'seksi'
+                @endphp
+
+                @if(in_array($role, ['admin', 'sekretaris', 'notulis']))
+                    <select name="seksi_id" class="form-select" required>
+                        <option value="" disabled selected>Pilih Seksi</option>
+                        @foreach ($daftarSeksi as $seksi)
+                            @php $seksiOld = old('seksi_id'); @endphp
+                            <option value="{{ $seksi->id }}" {{ is_array($seksiOld) ? '' : ($seksiOld == $seksi->id ? 'selected' : '') }}>
+                                {{ $seksi->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                @else
+                    <input type="hidden" name="seksi_id" value="{{ $user->seksi_id }}">
+                    <input type="text" class="form-control" value="{{ $user->seksi->nama }}" readonly>
+                @endif
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label"><b>Nama Notulis</b></label>
+                <input type="text" name="nama_notulis" class="form-control" placeholder="Masukkan nama notulis..." value="{{ is_array(old('nama_notulis')) ? '' : old('nama_notulis') }}" required>
+            </div>
         </div>
+
 
         {{-- Dokumentasi Foto --}}
         <div class="mb-3">
-            <label for="dokumentasi" class="form-label"><b>Upload Dokumentasi (Max. 5 Foto)</b></label>
-            <input type="file" name="dokumentasi[]" class="form-control" multiple accept="image/*" onchange="previewImages(event)">
+            <label class="form-label"><b>Upload Dokumentasi (Max. 5 Foto)</b></label>
+            <small class="text-muted d-block mb-2">Klik tambah untuk upload hingga 5 foto.</small>
+
+            @if ($errors->has('dokumentasi') || $errors->has('dokumentasi.*'))
+                <div class="alert alert-danger">
+                    <strong>Terjadi kesalahan:</strong>
+                    <ul class="mb-0">
+                        @foreach ($errors->get('dokumentasi') as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                        @foreach ($errors->get('dokumentasi.*') as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div id="upload-container">
+                <div class="mb-2">
+                    <input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addUploadField()">Tambah Foto</button>
+
             <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2"></div>
         </div>
 
-        <button type="submit" class="btn btn-success">Simpan Notulen</button>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </div>
     </form>
     <br>
 </div>
 
-{{-- Preview Foto --}}
+{{-- Preview Foto + Auto-save Draft --}}
 <script>
-function previewImages(event) {
-    const container = document.getElementById('preview-container');
-    container.innerHTML = '';
-    Array.from(event.target.files).forEach(file => {
+    // Preview Foto
+    function previewSingleImage(input) {
+        const container = input.parentElement;
         const reader = new FileReader();
+
         reader.onload = e => {
-            const img = document.createElement('img');
-            img.src = e.target.result;
-            img.className = 'img-thumbnail';
-            img.style.height = '100px';
-            container.appendChild(img);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'preview-wrapper position-relative d-inline-block me-2 mb-2';
+
+            // Buat input tersembunyi agar file tetap dikirim
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'file';
+            hiddenInput.name = 'dokumentasi[]';
+            hiddenInput.style.display = 'none';
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(input.files[0]);
+            hiddenInput.files = dataTransfer.files;
+
+            wrapper.appendChild(hiddenInput);
+            wrapper.innerHTML += `
+                <img src="${e.target.result}" class="img-thumbnail" style="height:100px;">
+                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="removeUploadField(this)">×</button>
+            `;
+
+            container.innerHTML = ''; // Bersihkan input asli
+            container.appendChild(wrapper);
+            checkUploadLimit();
         };
-        reader.readAsDataURL(file);
+
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function removeUploadField(button) {
+        const wrapper = button.closest('.preview-wrapper');
+        const container = wrapper.parentElement;
+
+        container.innerHTML = `<input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">`;
+        checkUploadLimit();
+    }
+
+    function addUploadField() {
+        const container = document.getElementById('upload-container');
+        const previewCount = container.querySelectorAll('.preview-wrapper').length;
+        const inputCount = container.querySelectorAll('input[type="file"]:not([style*="display:none"])').length;
+        const totalFoto = previewCount + inputCount;
+
+        if (totalFoto >= 5) {
+            alert("Maksimal 5 foto.");
+            return;
+        }
+
+        const div = document.createElement('div');
+        div.className = 'mb-2';
+        div.innerHTML = `<input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">`;
+        container.appendChild(div);
+        checkUploadLimit();
+    }
+
+    function checkUploadLimit() {
+        const container = document.getElementById('upload-container');
+        const previewCount = container.querySelectorAll('.preview-wrapper').length;
+        const inputCount = container.querySelectorAll('input[type="file"]:not([style*="display:none"])').length;
+        const totalFoto = previewCount + inputCount;
+
+        const button = document.querySelector('button[onclick="addUploadField()"]');
+        if (button) button.disabled = totalFoto >= 5;
+    }
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const inputs = document.querySelectorAll('input[type="file"]');
+        const hasFile = Array.from(inputs).some(input => input.files.length > 0);
+
+        if (!hasFile) {
+            alert("Minimal 1 foto dokumentasi harus dipilih.");
+            e.preventDefault();
+        }
     });
-}
+
+    document.addEventListener('DOMContentLoaded', checkUploadLimit);
+
+    // Auto-save Draft tiap 30 detik
+    setInterval(() => {
+        const form = document.querySelector('form');
+        const formData = new FormData(form);
+
+        // Pastikan Quill tersedia
+        if (typeof quill !== 'undefined') {
+            formData.append('isi', quill.root.innerHTML);
+        }
+
+        fetch("{{ route('notulen.draft') }}", {
+            method: "POST",
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: formData
+        }).then(res => res.json()).then(data => {
+            console.log("Draft disimpan");
+        }).catch(err => {
+            console.warn("Gagal simpan draft", err);
+        });
+    }, 30000);
 </script>
 @endsection
 
@@ -146,14 +312,28 @@ function previewImages(event) {
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     flatpickr("#tanggal", {
-        dateFormat: "Y-m-d",       // format yang dikirim ke server
+        dateFormat: "Y-m-d",
         altInput: true,
-        altFormat: "d/m/Y",        // format yang ditampilkan ke user
+        altFormat: "d/m/Y",
         locale: "id"
+    });
+
+    flatpickr("#jam_mulai", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true
+    });
+
+    flatpickr("#jam_selesai", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true
     });
 </script>
 @endpush
 
-@push('styles')
+<!-- @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-@endpush
+@endpush -->

@@ -20,11 +20,11 @@ class PasswordController extends Controller
     {
         // Validasi input
         $request->validate([
-            'new_password' => ['required', 'confirmed', 'min:8'],
+            'new_password' => ['required', 'confirmed', 'min:6'],
         ], [
             'new_password.required' => 'Password baru wajib diisi.',
             'new_password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'new_password.min' => 'Password minimal 8 karakter.',
+            'new_password.min' => 'Password minimal 6 karakter.',
         ]);
 
         // Ambil user yang sedang login
@@ -35,6 +35,6 @@ class PasswordController extends Controller
         $user->save();
 
         // Redirect dengan notifikasi
-        return redirect()->route('profile.view')->with('status', 'Password berhasil diubah.');
+        return redirect()->route('password.change')->with('status', 'Password berhasil diubah.');
     }
 }

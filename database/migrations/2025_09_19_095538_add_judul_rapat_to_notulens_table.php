@@ -9,14 +9,14 @@ return new class extends Migration
     public function up()
     {
         Schema::table('notulens', function (Blueprint $table) {
-            $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
+            $table->string('judul_rapat')->nullable()->after('tema_rapat');
         });
     }
 
     public function down()
     {
         Schema::table('notulens', function (Blueprint $table) {
-            $table->dropColumn('user_id');
+            $table->dropColumn('judul_rapat');
         });
     }
 };

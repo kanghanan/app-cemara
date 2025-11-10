@@ -23,7 +23,7 @@
         </a> --}}
 
         <div class="d-flex">
-            <a href="{{ route('login') }}" class="btn btn-success">Login</a>
+            <a href="{{ route('login') }}" class="btn btn-success fs-6">Login</a>
         </div>
     </div>
 </nav>
