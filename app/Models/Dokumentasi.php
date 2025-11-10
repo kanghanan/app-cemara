@@ -20,7 +20,8 @@ class Dokumentasi extends Model
     protected $fillable = [
         'notulen_id',
         'path',     // path file foto
-        'caption',  // opsional: deskripsi foto
+        'nama_file',
+        //'caption',  // opsional: deskripsi foto
     ];
 
     /**
@@ -33,6 +34,17 @@ class Dokumentasi extends Model
     public function notulen()
     {
         return $this->belongsTo(Notulen::class, 'notulen_id');
+    }
+
+    //Accessor untuk URL gambar
+    public function getUrlAttribute()
+    {
+        return asset('storage/' . $this->path);
+    }
+    //Scope untuk filter dokumentasi per notulen
+    public function scopeUntukNotulen($query, $notulenId)
+    {
+        return $query->where('notulen_id', $notulenId);
     }
 
 }

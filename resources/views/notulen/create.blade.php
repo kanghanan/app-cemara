@@ -71,14 +71,17 @@
                 <label for="tanggal" class="form-label"><b>Tanggal</b></label>
                 <!-- <input type="date" name="tanggal" class="form-control" value="{{ old('tanggal') }}" required> -->
                 <input type="date" name="tanggal" class="form-control" value="{{ is_array(old('tanggal')) ? '' : old('tanggal') }}" required>
+                <small class="text-muted"> Format tampilan: 25/09/2025 </small>
             </div>
             <div class="col-md-3 mb-3">
                 <label for="jam_mulai" class="form-label"><b>Jam Mulai</b></label>
                 <input type="time" name="jam_mulai" class="form-control" value="{{ is_array(old('jam_mulai')) ? '' : old('jam_mulai') }}" required>
+                <small class="text-muted">Ketikkan format 24 jam, misal: 14:15</small>
             </div>
             <div class="col-md-3 mb-3">
                 <label for="jam_selesai" class="form-label"><b>Jam Selesai</b></label>
                 <input type="time" name="jam_selesai" class="form-control" value="{{ is_array(old('jam_selesai')) ? '' : old('jam_selesai') }}" required>
+                <small class="text-muted">Ketikkan format 24 jam, misal: 14:15</small>
             </div>
         </div>
 
@@ -165,32 +168,21 @@
 
         {{-- Dokumentasi Foto --}}
         <div class="mb-3">
-            <label class="form-label"><b>Upload Dokumentasi (Max. 5 Foto)</b></label>
-            <small class="text-muted d-block mb-2">Klik tambah untuk upload hingga 5 foto.</small>
+            <label class="form-label"><b>Upload Dokumentasi (Max. 6 Foto)</b></label>
+            <small class="text-muted d-block mb-2">Klik tambah untuk upload hingga 6 foto.</small>
 
-            @if ($errors->has('dokumentasi') || $errors->has('dokumentasi.*'))
-                <div class="alert alert-danger">
-                    <strong>Terjadi kesalahan:</strong>
-                    <ul class="mb-0">
-                        @foreach ($errors->get('dokumentasi') as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                        @foreach ($errors->get('dokumentasi.*') as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
+            {{-- Container untuk input file --}}
             <div id="upload-container">
                 <div class="mb-2">
-                    <input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">
+                    <input type="file" name="dokumentasi[]" class="form-control mb-1" accept="image/*" onchange="previewSingleImage(this)">
                 </div>
             </div>
 
-            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addUploadField()">Tambah Foto</button>
+            {{-- Tombol tambah input --}}
+            <button type="button" class="btn btn-sm btn-secondary mt-2" id="tambah-foto-btn" onclick="addUploadField()">Tambah Foto</button>
 
-            <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2"></div>
+            {{-- Preview gambar ditaruh di bawah tombol --}}
+            <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2" style="min-height: 120px;"></div>
         </div>
 
         <div class="d-flex justify-content-end mt-3">
@@ -204,44 +196,46 @@
 <script>
     // Preview Foto
     function previewSingleImage(input) {
-        const container = input.parentElement;
-        const reader = new FileReader();
+        const previewContainer = document.getElementById('preview-container');
+        if (!previewContainer || !input.files.length) return;
 
+        const file = input.files[0];
+
+        // Tampilkan nama file di bawah input
+        const fileNameLabel = input.parentElement.querySelector('.file-name');
+        if (fileNameLabel) {
+            fileNameLabel.textContent = `Dipilih: ${file.name}`;
+        }
+
+        const reader = new FileReader();
         reader.onload = e => {
             const wrapper = document.createElement('div');
             wrapper.className = 'preview-wrapper position-relative d-inline-block me-2 mb-2';
 
-            // Buat input tersembunyi agar file tetap dikirim
-            const hiddenInput = document.createElement('input');
-            hiddenInput.type = 'file';
-            hiddenInput.name = 'dokumentasi[]';
-            hiddenInput.style.display = 'none';
-
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(input.files[0]);
-            hiddenInput.files = dataTransfer.files;
-
-            wrapper.appendChild(hiddenInput);
-            wrapper.innerHTML += `
+            wrapper.innerHTML = `
                 <img src="${e.target.result}" class="img-thumbnail" style="height:100px;">
                 <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="removeUploadField(this)">×</button>
+                <small class="text-muted d-block text-center mt-1">${file.name}</small>
             `;
 
-            container.innerHTML = ''; // Bersihkan input asli
-            container.appendChild(wrapper);
+            previewContainer.appendChild(wrapper);
             checkUploadLimit();
         };
 
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(file);
     }
 
     function removeUploadField(button) {
         const wrapper = button.closest('.preview-wrapper');
-        const container = wrapper.parentElement;
+        const container = wrapper.parentElement.parentElement; // div.mb-2
 
-        container.innerHTML = `<input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">`;
+        container.innerHTML = `
+            <input type="file" name="dokumentasi[]" class="form-control mb-1" accept="image/*" onchange="previewSingleImage(this)">
+            <small class="text-muted file-name d-block mt-1">Belum ada file dipilih</small>
+        `;
         checkUploadLimit();
     }
+
 
     function addUploadField() {
         const container = document.getElementById('upload-container');
@@ -249,26 +243,37 @@
         const inputCount = container.querySelectorAll('input[type="file"]:not([style*="display:none"])').length;
         const totalFoto = previewCount + inputCount;
 
-        if (totalFoto >= 5) {
-            alert("Maksimal 5 foto.");
+        if (totalFoto >= 6) {
+            alert("Maksimal 6 foto.");
             return;
         }
 
         const div = document.createElement('div');
         div.className = 'mb-2';
-        div.innerHTML = `<input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">`;
+        div.innerHTML = `
+            <input type="file" name="dokumentasi[]" class="form-control mb-1" accept="image/*" onchange="previewSingleImage(this)">
+            <div class="preview-slot"></div>
+        `;
         container.appendChild(div);
         checkUploadLimit();
     }
 
     function checkUploadLimit() {
         const container = document.getElementById('upload-container');
-        const previewCount = container.querySelectorAll('.preview-wrapper').length;
-        const inputCount = container.querySelectorAll('input[type="file"]:not([style*="display:none"])').length;
-        const totalFoto = previewCount + inputCount;
 
-        const button = document.querySelector('button[onclick="addUploadField()"]');
-        if (button) button.disabled = totalFoto >= 5;
+        // Hitung jumlah preview aktif
+        const previewCount = container.querySelectorAll('.preview-wrapper').length;
+
+        // Hitung input yang sudah berisi file
+        const filledInputs = Array.from(container.querySelectorAll('input[type="file"]'))
+            .filter(input => input.files.length > 0).length;
+
+        const totalFoto = previewCount + filledInputs;
+
+        const button = document.getElementById('tambah-foto-btn');
+        if (button) {
+            button.style.display = totalFoto >= 6 ? 'none' : 'inline-block';
+        }
     }
 
     document.querySelector('form').addEventListener('submit', function(e) {
@@ -334,6 +339,6 @@
 </script>
 @endpush
 
-<!-- @push('styles')
+{{-- @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-@endpush -->
+@endpush --}}

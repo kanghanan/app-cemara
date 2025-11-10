@@ -15,7 +15,6 @@
                     $menuId = 'submenu-' . Str::slug($menu['label'], '-');
                     $hasSubmenu = !empty($menu['submenu']) && is_array($menu['submenu']);
 
-                    // Filter submenu berdasarkan role
                     $filteredSubmenu = $hasSubmenu
                         ? array_filter($menu['submenu'], fn($sub) =>
                             Route::has($sub['route']) &&
@@ -28,11 +27,9 @@
                         : SidebarHelper::isActive($menu['route'] ?? '');
                 @endphp
 
-                {{-- Tampilkan menu jika ada route langsung atau submenu yang lolos filter --}}
                 @if (!$hasSubmenu || count($filteredSubmenu) > 0)
                     <li class="nav-item">
                         @if ($hasSubmenu)
-                            {{-- MAIN MENU GROUP --}}
                             <a class="nav-link main-menu d-flex justify-content-between align-items-center {{ $isGroupActive ? 'active' : '' }}"
                                data-bs-toggle="collapse" href="#{{ $menuId }}" role="button"
                                aria-expanded="{{ $isGroupActive ? 'true' : 'false' }}"
@@ -44,7 +41,6 @@
                                 <i class="bi bi-chevron-down"></i>
                             </a>
 
-                            {{-- SUBMENU --}}
                             <div class="collapse {{ $isGroupActive ? 'show' : '' }}" id="{{ $menuId }}">
                                 <ul class="nav flex-column sidebar-subnav ps-3 pt-1">
                                     @foreach ($filteredSubmenu as $sub)
@@ -59,7 +55,6 @@
                                 </ul>
                             </div>
                         @elseif(isset($menu['route']) && Route::has($menu['route']))
-                            {{-- MAIN MENU SINGLE --}}
                             <a href="{{ route($menu['route']) }}"
                                class="nav-link main-menu d-flex align-items-center {{ SidebarHelper::isActive($menu['route']) }}">
                                 <i class="bi {{ $menu['icon'] }}"></i>
@@ -70,17 +65,15 @@
                 @endif
             @endforeach
 
-            {{-- Logout --}}
-            <li class="nav-item mt-4">
-                <a href="{{ route('logout') }}" class="nav-link d-flex align-items-center text-danger"
-                   onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            {{-- Logout One-Liner --}}
+            <li class="nav-item">
+                <a href="#" class="nav-link d-flex align-items-center text-danger"
+                onclick="event.preventDefault(); fetch('{{ route('logout') }}', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }).then(() => window.location.href='{{ route('login') }}');">
                     <i class="bi bi-box-arrow-right"></i>
                     <span class="ms-2 sidebar-label">Logout</span>
                 </a>
-                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                    @csrf
-                </form>
             </li>
+
         </ul>
     </div>
 </aside>

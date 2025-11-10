@@ -2,21 +2,21 @@
 
 @section('content')
 <div class="container">
+    {{-- Breadcrumb --}}
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">Manajemen Rapat</li>
-            <li class="breadcrumb-item">Jadwal Rapat</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Edit Jadwal</li>
+            <li class="breadcrumb-item">Jadwal Rapat</li>
+            <li class="breadcrumb-item active" aria-current="page">Tambah Jadwal</li>
         </ol>
     </nav>
 
     <div class="mb-4">
-        <h4 class="fw-bold">Edit Jadwal Rapat</h4>
+        <h4 class="fw-bold">Tambah Jadwal Rapat</h4>
     </div>
 
-    <form action="{{ route('rapat.jadwal.update', $jadwal->id) }}" method="POST">
+    <form action="{{ route('rapat.jadwal.store') }}" method="POST">
         @csrf
-        @method('PUT')
 
         <div class="row">
             {{-- Judul Rapat --}}
@@ -24,10 +24,7 @@
                 <label for="judul_rapat" class="form-label"><strong>Judul Rapat</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="judul_rapat" id="judul_rapat"
                     class="form-control @error('judul_rapat') is-invalid @enderror"
-                    @php
-                        $judulRapat = old('judul_rapat');
-                    @endphp
-                    <input type="text" name="judul_rapat" class="form-control" value="{{ is_array($judulRapat) ? '' : $judulRapat }}" required>
+                    value="{{ old('judul_rapat') }}" required>
                 @error('judul_rapat')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -38,7 +35,7 @@
                 <label for="agenda" class="form-label"><strong>Agenda Rapat</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="agenda" id="agenda"
                     class="form-control @error('agenda') is-invalid @enderror"
-                    value="{{ old('agenda', $jadwal->agenda) }}" required>
+                    value="{{ old('agenda') }}" required>
                 @error('agenda')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -49,7 +46,7 @@
                 <label for="tanggal" class="form-label"><strong>Tanggal</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="tanggal" id="tanggal"
                     class="form-control @error('tanggal') is-invalid @enderror"
-                    value="{{ old('tanggal', $jadwal->tanggal) }}" required>
+                    value="{{ old('tanggal') }}" required>
                 @error('tanggal')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -60,7 +57,7 @@
                 <label for="waktu" class="form-label"><strong>Jam Rapat</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="waktu" id="waktu"
                     class="form-control @error('waktu') is-invalid @enderror"
-                    value="{{ old('waktu', $jadwal->waktu) }}" required>
+                    value="{{ old('waktu') }}" required>
                 @error('waktu')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -68,10 +65,10 @@
 
             {{-- Tempat --}}
             <div class="col-md-6 mb-3">
-                <label for="tempat" class="form-label"><strong>Tempat</strong> <span class="text-danger">*</span></label>
+                <label for="tempat" class="form-label"><strong>Tempat Rapat</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="tempat" id="tempat"
                     class="form-control @error('tempat') is-invalid @enderror"
-                    value="{{ old('tempat', $jadwal->tempat) }}" required>
+                    value="{{ old('tempat') }}" required>
                 @error('tempat')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -82,9 +79,9 @@
                 <label for="jenis_rapat_id" class="form-label"><strong>Jenis Rapat</strong> <span class="text-danger">*</span></label>
                 <select name="jenis_rapat_id" id="jenis_rapat_id"
                         class="form-select @error('jenis_rapat_id') is-invalid @enderror" required>
-                    <option value="">-- Pilih Jenis Rapat --</option>
+                    <option value="">Pilih Jenis Rapat</option>
                     @foreach ($daftarJenis as $jenis)
-                        <option value="{{ $jenis->id }}" {{ old('jenis_rapat_id', $jadwal->jenis_rapat_id) == $jenis->id ? 'selected' : '' }}>
+                        <option value="{{ $jenis->id }}" {{ old('jenis_rapat_id') == $jenis->id ? 'selected' : '' }}>
                             {{ $jenis->nama }}
                         </option>
                     @endforeach
@@ -99,9 +96,9 @@
                 <label for="seksi_id" class="form-label"><strong>Seksi/Gara</strong> <span class="text-danger">*</span></label>
                 <select name="seksi_id" id="seksi_id"
                         class="form-select @error('seksi_id') is-invalid @enderror" required>
-                    <option value="">-- Pilih Seksi --</option>
+                    <option value="">Pilih Seksi</option>
                     @foreach ($daftarSeksi as $seksi)
-                        <option value="{{ $seksi->id }}" {{ old('seksi_id', $jadwal->seksi_id) == $seksi->id ? 'selected' : '' }}>
+                        <option value="{{ $seksi->id }}" {{ old('seksi_id') == $seksi->id ? 'selected' : '' }}>
                             {{ $seksi->nama }}
                         </option>
                     @endforeach
@@ -116,7 +113,7 @@
                 <label for="penanggung_jawab" class="form-label"><strong>Penanggung Jawab</strong> <span class="text-danger">*</span></label>
                 <input type="text" name="penanggung_jawab" id="penanggung_jawab"
                     class="form-control @error('penanggung_jawab') is-invalid @enderror"
-                    value="{{ old('penanggung_jawab', $jadwal->penanggung_jawab) }}" required>
+                    value="{{ old('penanggung_jawab') }}" required>
                 @error('penanggung_jawab')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -124,8 +121,10 @@
         </div>
 
         {{-- Tombol --}}
-        <button type="submit" class="btn btn-primary">Perbarui Jadwal</button>
-        <a href="{{ route('rapat.jadwal.index') }}" class="btn btn-secondary">Batal</a>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Simpan Jadwal</button>
+            <a href="{{ route('rapat.jadwal.index') }}" class="btn btn-secondary">Batal</a>
+        </div>
     </form>
 </div>
 @endsection

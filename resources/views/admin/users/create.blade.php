@@ -46,7 +46,7 @@
                 <label for="role" class="form-label"><b>Role</b> <span class="text-danger">*</span></label>
                 <select name="role" id="role"
                         class="form-select @error('role') is-invalid @enderror" required>
-                    <option value="">-- Pilih Role --</option>
+                    <option value="">Pilih Role</option>
                     @foreach (['admin','pimpinan','sekretaris','notulis','seksi','pegawai'] as $role)
                         @php $roleOld = old('role'); @endphp
                             <option value="{{ $role }}" {{ is_array($roleOld) ? '' : ($roleOld == $role ? 'selected' : '') }}>
@@ -63,7 +63,7 @@
                 <label for="seksi_id" class="form-label"><b>Seksi/Gara (Opsional)</b></label>
                 <select name="seksi_id" id="seksi_id"
                         class="form-select @error('seksi_id') is-invalid @enderror">
-                    <option value="">-- Pilih Seksi/Gara --</option>
+                    <option value="">Pilih Seksi/Gara</option>
                     @foreach ($daftarSeksi as $seksi)
                         @php $seksiOld = old('seksi_id'); @endphp
                         <option value="{{ $seksi->id }}" {{ is_array($seksiOld) ? '' : ($seksiOld == $seksi->id ? 'selected' : '') }}>

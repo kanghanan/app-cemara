@@ -25,36 +25,48 @@
         <table id="jenisRapatTable" class="table table-bordered table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>No</th>
-                    <th>Nama Jenis</th>
-                    <th>Deskripsi</th>
-                    <th>Dibuat Pada</th>
+                    <th class="text-center" style="width: 1%;">No.</th>
+                    <th class="text-center" style="width: 10%;">Nama Jenis</th>
+                    <th class="text-center" style="width: 25%;">Deskripsi</th>
+                    <th class="text-center" style="width: 8%;">Dibuat Pada</th>
                     @if(auth()->user()->role === 'admin')
-                        <th>Aksi</th>
+                        <th  class="text-center" style="width: 5%;">Aksi</th>
                     @endif
                 </tr>
             </thead>
             <tbody>
                 @forelse($jenisRapat as $index => $jenis)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td class="text-center">{{ $index + 1 }}.</td>
                         <td>{{ $jenis->nama }}</td>
                         <td>{{ $jenis->deskripsi }}</td>
-                        <td>{{ \Carbon\Carbon::parse($jenis->created_at)->format('d-m-Y') }}</td>
+                        <td class="text-center">{{ \Carbon\Carbon::parse($jenis->created_at)->format('d-m-Y') }}</td>
                         @if(auth()->user()->role === 'admin')
-                            <td>
-                                <a href="{{ route('rapat.jenis.edit', $jenis->id) }}" class="btn btn-sm btn-primary">Edit</a>
+                            <td class="text-center">
+                                {{-- Tombol Edit --}}
+                                <a href="{{ route('rapat.jenis.edit', $jenis->id) }}" class="btn btn-sm btn-primary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                {{-- Tombol Restore jika soft-deleted --}}
                                 @if($jenis->trashed())
                                     <form action="{{ route('rapat.jenis.restore', $jenis->id) }}" method="POST" class="d-inline">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-warning">Restore</button>
+                                        <button type="submit" class="btn btn-sm btn-warning" title="Pulihkan">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </button>
                                     </form>
                                 @else
-                                    <form action="{{ route('rapat.jenis.destroy', $jenis->id) }}" method="POST" class="d-inline">
+                                    {{-- Form hapus tersembunyi --}}
+                                    <form id="form-hapus-jenis-{{ $jenis->id }}" action="{{ route('rapat.jenis.destroy', $jenis->id) }}" method="POST" style="display:none;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus jenis rapat ini?')">Hapus</button>
                                     </form>
+
+                                    {{-- Tombol Hapus pakai SweetAlert --}}
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="bukaModalHapusJenis({{ $jenis->id }})" title="Hapus">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 @endif
                             </td>
                         @endif
@@ -77,6 +89,7 @@
 @push('scripts')
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     $(document).ready(function () {
         $('#jenisRapatTable').DataTable({
@@ -89,6 +102,24 @@
             }
         });
     });
+    function bukaModalHapusJenis(id) {
+    Swal.fire({
+        title: 'Yakin ingin menghapus?',
+        text: 'Jenis rapat akan dihapus permanen.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus!',
+        cancelButtonText: 'Batal',
+        reverseButtons: false,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById(`form-hapus-jenis-${id}`).submit();
+        }
+    });
+}
+
 </script>
 @endpush
 

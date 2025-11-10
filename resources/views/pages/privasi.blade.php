@@ -3,12 +3,13 @@
 @section('title', 'Kebijakan Privasi')
 
 @section('content')
-<div class="container py-4">
-    <div class="px-md-2 px-lg-3">
+{{-- <div class="container py-4"> --}}
+<div class="container"> 
+    {{-- <div class="px-md-2 px-lg-3"> --}}
         {{-- Breadcrumb navigasi --}}
         <nav aria-label="breadcrumb" class="mb-3">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item">Dashboard</li>
                 <li class="breadcrumb-item active" aria-current="page">Privasi</li>
             </ol>
         </nav>

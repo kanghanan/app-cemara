@@ -9,8 +9,8 @@
 <div class="row">
     <!-- Kartu: Total Notulen -->
     <div class="col-md-4">
-        <div class="card border-success mb-3 shadow-sm">
-            <div class="card-body">
+        <div class="card border-primary mb-3 shadow-sm">
+            <div class="card-body bg-primary text-white">
                 <h5 class="card-title">Total Notulen</h5>
                 <p class="card-text fs-4">{{ $jumlahNotulen }}</p>
             </div>
@@ -19,10 +19,10 @@
 
     <!-- Kartu: Rapat Terlaksana -->
     <div class="col-md-4">
-        <div class="card border-primary mb-3 shadow-sm">
-            <div class="card-body">
+        <div class="card border-success mb-3 shadow-sm">
+            <div class="card-body bg-success text-white">
                 <h5 class="card-title">Rapat Terlaksana</h5>
-                <p class="card-text fs-4">{{ $jumlahRapatTerlaksana }}</p>
+                <p class="card-text fs-4">{{ $rapatTerlaksana ?? '-' }}</p>
             </div>
         </div>
     </div>
@@ -30,19 +30,21 @@
     <!-- Kartu: Rapat Mendatang -->
     <div class="col-md-4">
         <div class="card border-warning mb-3 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Rapat Mendatang</h5>
-                <p class="card-text fs-4">{{ $jumlahRapatMendatang }}</p>
+            <div class="card-body bg-warning text-black">
+                <h5 class="card-title">Rapat Akan Dilaksanakan</h5>
+                <p class="card-text fs-4">{{ $rapatAkanDatang ?? '-' }}</p>
             </div>
         </div>
     </div>
+
+    
 </div>
 
 <!-- Statistik Rapat -->
 @if(in_array($user->role, ['admin', 'pimpinan', 'sekretaris', 'notulis']))
 <div class="mt-5">
     <h5 class="fw-bold">Statistik Rapat</h5>
-    <div class="row">
+    <!-- <div class="row">
         <div class="col-md-6">
             <div class="card mb-3">
                 <div class="card-body">
@@ -50,7 +52,7 @@
                     <canvas id="grafikSeksi" height="120"></canvas>
                 </div>
             </div>
-        </div>
+        </div> -->
         <div class="col-md-6">
             <div class="card mb-3">
                 <div class="card-body">

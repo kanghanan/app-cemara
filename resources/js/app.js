@@ -5,8 +5,8 @@ window.addEventListener('load', function () {
     const grafikData = {
         grafikSeksi: {
             title: 'Jumlah Rapat per Seksi',
-            labels: ['humas', 'bimas', 'pontren', 'subbag', 'pimpinan', 'tester', 'penma', 'katolik', 'perencana', 'zawa', 'ptsp', 'phu', 'bendahara', 'pais', 'kepegawaian', 'keuangan'],
-            data: [3, 5, 2, 4, 1, 0, 2, 1, 3, 2, 4, 1, 2, 3, 1, 2],
+            labels: ['Bimas', 'G. Katolik', 'G. Zawa', 'Humas', 'Kepegawaian', 'Keuangan', 'Pais', 'PD Pontren', 'Penma', 'Perencana', 'PHU', 'PTSP', 'Subbag TU'],
+            data: [3, 5, 2, 4, 1, 2, 2, 1, 3, 2, 4, 1, 2, 3, 2],
             color: '#198754'
         },
         grafikJenis: {
@@ -23,8 +23,8 @@ window.addEventListener('load', function () {
         },
         grafikTahunan: {
             title: 'Jumlah Rapat per Tahun',
-            labels: [, '2025'],
-            data: [12, 18, 9],
+            labels: ['2025'],
+            data: [9],
             color: '#6f42c1'
         }
     };

@@ -1,0 +1,90 @@
+<div class="workspace">
+    <div class="page">
+        <div class="kop-flex">
+            <div class="logo">
+                <img src="{{ $logoBase64 }}" alt="Logo Kemenag" style="height: 80px;">
+            </div>
+            <div class="kop-text">
+                <h2>KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
+                <p>KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
+                <p style="font-size: 8pt;">
+                {{--<p style="font-size: 10pt;">--}}
+                    Jalan Pemuda KM. 03 Rembang 59218<br>
+                    Telepon: (0295) 691016; Faksimili: (0295) 691016<br>
+                    Website: rembang.kemenag.go.id; Email: kabrembang@kemenag.go.id
+                </p>
+            </div>
+        </div>
+        <hr style="border: 1px solid #000; margin-top: 10px;">
+        <div class="judul">NOTULENSI RAPAT</div>
+
+        <div class="section">
+            {{--<h5>I. Pendahuluan</h5>--}}
+            <div class="poin">I. Pendahuluan</div><br>
+            <div>{{ $notulen->deskripsi }}</div>
+        </div><br>
+
+        <div class="section">
+            {{--<h5>II. Jadwal Kegiatan</h5>--}}
+            <div class="poin">II. Jadwal Kegiatan</div><br>
+            <div><span class="label">Judul</span> <span class="content">: {{ $notulen->judul_rapat ?? '—' }}</span></div>
+            <div><span class="label">Tema</span> <span class="content">: {{ $notulen->tema_rapat ?? '—' }}</span></div>
+            <div>
+                <span class="label">Hari/Tanggal</span> 
+                <span class="content">: {{ $notulen->hari }}, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</span>
+            </div>
+            <div>
+                <span class="label">Jam</span> 
+                <span class="content">: {{ $jam_mulai }} - {{ $jam_selesai }}</span>
+            </div>
+            <div><span class="label">Jenis Rapat</span> 
+                <span class="content">: {{ $notulen->jenisRapat->nama ?? '—' }}</span>
+            </div>
+            <div><span class="label">Tempat</span> <span class="content">: {{ $notulen->tempat_rapat }}</span></div>
+            <div><span class="label">Pemimpin Rapat</span> <span class="content">: {{ $notulen->pemimpin_rapat }}</span></div>
+            <div><span class="label">Peserta</span> <span class="content">: {{ $notulen->peserta_rapat }}</span></div>
+        </div>
+
+        @if($notulen->narasumber)
+            <div class="section">
+                {{--<h5>III. Narasumber</h5>--}}
+                <div class="poin">III. Narasumber</div><br>
+                <div>{!! nl2br(e($notulen->narasumber)) !!}</div>
+            </div>
+        @endif<br>
+
+        <div class="section">
+            {{--<h5>IV. Isi Notulensi</h5>--}}
+            <div class="poin">IV. Isi Notulensi</div><br>
+            <div class="box"><pre>{{ $notulen->isi }}</pre></div>
+        </div><br>
+
+        @if($notulen->dokumentasi->count())
+            <div class="section">
+                {{--<h5>V. Dokumentasi</h5>--}}
+                <div class="poin">V. Dokumentasi</div><br>
+                <div class="foto-wrapper">
+                    @foreach($notulen->dokumentasi as $foto)
+                        <img src="{{ asset('storage/' . $foto->path) }}" class="foto">
+                    @endforeach
+                </div>
+            </div>
+        @endif<br>
+
+        <div class="section ttd">
+            <table>
+                <tr>
+                    <td>
+                        Kepala,<br><br><br><br>
+                        <u><b>Moh. Mukson</b></u>
+                    </td>
+                    <td>
+                        Rembang, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}<br>
+                        Notulis,<br><br><br><br>
+                        <u><b>{{ $notulen->nama_notulis ?? '—' }}</b></u>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div><br>
+</div>

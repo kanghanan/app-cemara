@@ -40,30 +40,41 @@
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 5%">No</th>
-                    <th>Nama</th>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Seksi</th>
-                    <th style="width: 20%">Aksi</th>
+                    <th class="text-center" style="width: 2%">No.</th>
+                    <th class="text-center" style="width: 35%">Nama</th>
+                    <th class="text-center" style="width: 20%">Username</th>
+                    <th class="text-center" style="width: 10%">Role</th>
+                    <th class="text-center" style="width: 10%">Seksi</th>
+                    <th class="text-center" style="width: 5%">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($users as $user)
                     <tr>
-                        <td>{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}.</td>
                         <td>{{ $user->name }}</td>
                         <td>{{ $user->username ?? '-' }}</td>
-                        <td><span class="badge bg-primary">{{ ucfirst($user->role) }}</span></td>
-                        <td>{{ optional($user->seksi)->nama ?? '-' }}</td>
+                        <td class="text-center"><span class="badge bg-primary">{{ ucfirst($user->role) }}</span></td>
+                        <td class="{{ $user->seksi ? '' : 'text-center' }}">
+                            {{ optional($user->seksi)->nama ?? '-' }}
+                        </td>
                         <td>
-                            <div class="d-flex gap-1">
-                                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
-                                <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                            <div class="d-flex gap-1 justify-content-center">
+                                {{-- Tombol Edit --}}
+                                <a href="{{ route('admin.users.edit', $user->id) }}" class="btn btn-sm btn-secondary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                {{-- Form hapus tersembunyi --}}
+                                <form id="form-hapus-admin-user-{{ $user->id }}" action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display:none;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
                                 </form>
+
+                                {{-- Tombol Hapus pakai SweetAlert --}}
+                                <button type="button" class="btn btn-sm btn-danger" onclick="bukaModalHapusAdminUser({{ $user->id }})" title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -80,13 +91,32 @@
                 @endforelse
             </tbody>
         </table>
+        <div class="mt-3 d-flex justify-content-end">
+            {{ $users->withQueryString()->links('pagination::bootstrap-5') }}
+        </div>
     </div>
 
-    {{-- Pagination --}}
-    @if($users->hasPages())
-        <div class="mt-3">
-            {{ $users->withQueryString()->links() }}
-        </div>
-    @endif
 </div>
 @endsection
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+    function bukaModalHapusAdminUser(id) {
+        Swal.fire({
+            title: 'Yakin ingin menghapus?',
+            text: 'User akan dihapus permanen.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: false,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(`form-hapus-admin-user-${id}`).submit();
+            }
+        });
+    }
+</script>
+@endpush

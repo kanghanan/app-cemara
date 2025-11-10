@@ -17,7 +17,7 @@
     {{-- Paragraf tetap rata kiri --}}
     <div class="px-md-2 px-lg-3">
         <p>
-            Aplikasi CEMARA atau Catatan Elektronik Manajemen Arsip adalah sistem pencatatan notulen rapat berbasis website yang dikembangkan oleh Kementerian Agama Kabupaten Rembang.
+            Aplikasi CEMARA atau Catatan Elektronik Manajemen Arsip adalah sistem pencatatan notulen rapat berbasis <em>website</em> yang dikembangkan untuk Kantor Kementerian Agama Kabupaten Rembang.
         </p>
 
         <p>
@@ -25,11 +25,11 @@
         </p>
 
         <p>
-            Dirancang untuk mendukung multi-peran pengguna, aplikasi ini menyediakan fasilitas input data rapat secara lengkap dan menghasilkan dokumen notulen yang dapat diekspor dalam format resmi seperti PDF.
+            Dirancang untuk mendukung multi-peran pengguna (<em>multiple role user</em>), aplikasi ini menyediakan fasilitas input data rapat secara lengkap dan menghasilkan dokumen notulen yang dapat diekspor dalam format resmi seperti PDF.
         </p>
 
         <p>
-            Dikembangkan sebagai bagian dari aktualisasi Latsar, E-Notulen mengusung prinsip profesional, mudah digunakan, dan <em>scalable</em>.
+            Dikembangkan sebagai bagian dari aktualisasi Latsar CPNS, Aplikasi CEMARA mengusung prinsip profesional, mudah digunakan, dan <em>scalable</em>.
         </p>
     </div>
 </div>

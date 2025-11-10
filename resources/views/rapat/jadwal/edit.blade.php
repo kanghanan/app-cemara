@@ -79,7 +79,7 @@
             <label for="jenis_rapat_id" class="form-label"><strong>Jenis Rapat</strong> <span class="text-danger">*</span></label>
             <select name="jenis_rapat_id" id="jenis_rapat_id"
                     class="form-select @error('jenis_rapat_id') is-invalid @enderror" required>
-                <option value="">-- Pilih Jenis Rapat --</option>
+                <option value="">Pilih Jenis Rapat</option>
                 @foreach ($daftarJenis as $jenis)
                     <option value="{{ $jenis->id }}" {{ old('jenis_rapat_id', $jadwal->jenis_rapat_id) == $jenis->id ? 'selected' : '' }}>
                         {{ $jenis->nama }}
@@ -96,7 +96,7 @@
             <label for="seksi_id" class="form-label"><strong>Seksi/Gara</strong> <span class="text-danger">*</span></label>
             <select name="seksi_id" id="seksi_id"
                     class="form-select @error('seksi_id') is-invalid @enderror" required>
-                <option value="">-- Pilih Seksi --</option>
+                <option value="">Pilih Seksi</option>
                 @foreach ($daftarSeksi as $seksi)
                     <option value="{{ $seksi->id }}" {{ old('seksi_id', $jadwal->seksi_id) == $seksi->id ? 'selected' : '' }}>
                         {{ $seksi->nama }}

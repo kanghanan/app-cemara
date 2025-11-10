@@ -2,10 +2,11 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Notulensi Rapat - {{ $notulen->tema_rapat }}</title>
+    <title>Notulensi Rapat - {{ $notulen['tema_rapat'] ?? '—' }}</title>
     <style>
         @page {
-            margin: 30px 85px 40px 85px;
+            margin: 15px auto;
+            padding: 10mm 25mm 15mm 25mm;
         }
 
         @font-face {
@@ -32,31 +33,30 @@
         }
 
         .logo img {
-            height: 70px;
+            height: 80px;
         }
 
         .kop-text h2 {
             margin: 0;
-            font-size: 16px;
+            font-size: 14pt;
             font-weight: bold;
         }
 
         .kop-text p {
             margin: 0;
-            font-size: 11px;
+            font-size: 11pt;
         }
 
         .judul {
             text-align: center;
             font-weight: bold;
             margin: 20px 0 10px;
-            font-size: 14px;
+            font-size: 16px;
             text-decoration: underline;
         }
 
         .section {
-            margin-bottom: 20px;
-            page-break-inside: avoid;
+            margin-bottom: 16px;
         }
 
         .label {
@@ -69,36 +69,30 @@
             display: inline-block;
         }
 
+        table.jadwal-tanpa-garis {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.jadwal-tanpa-garis td {
+            vertical-align: top;
+            padding: 4px 8px;
+            border: none;
+        }
+
+        table.jadwal-tanpa-garis .label {
+            width: 160px;
+            font-weight: bold;
+        }
+
         .box pre {
             margin: 0;
             font-family: inherit;
             font-size: inherit;
             line-height: 1.25;
             white-space: pre-wrap;
-        }
-
-        .dokumentasi {
-            page-break-inside: avoid;
-            margin-top: 20px;
-        }
-
-        .foto-wrapper {
-            text-align: center;
-            margin-top: 10px;
-        }
-
-        .foto {
-            max-width: 60%;
-            height: auto;
-            margin: 5px;
-            border: 2px solid #ccc;
-        }
-
-        .footer {
-            margin-top: 40px;
-            font-size: 11px;
-            text-align: center;
-            color: #888;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
 
         .ttd {
@@ -112,8 +106,7 @@
 
         .ttd td {
             width: 50%;
-            padding-left: 40px;
-            padding-right: 40px;
+            padding: 0 40px;
             vertical-align: top;
             text-align: left;
         }
@@ -127,8 +120,8 @@
             </div>
             <div class="kop-text">
                 <h2 style="text-align: center;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</h2>
-                <p style="text-align: center;">KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
-                <p style="font-size: 10px; text-align: center;">
+                <p style="text-align: center; font-size: 10pt">KANTOR KEMENTERIAN AGAMA KABUPATEN REMBANG</p>
+                <p style="font-size: 8pt; text-align: center;">
                     Jalan Pemuda KM. 03 Rembang 59218<br>
                     Telepon: (0295) 691016; Faksimili: (0295) 691016<br>
                     Website: rembang.kemenag.go.id; Email: kabrembang@kemenag.go.id
@@ -141,49 +134,91 @@
     <div class="judul">NOTULENSI RAPAT</div>
 
     <div class="section">
-        <h4>I. Pendahuluan</h4>
-        <div>{{ $notulen->deskripsi }}</div>
+        <h3>I. Pendahuluan</h3>
+        <div>{{ $notulen['deskripsi'] ?? '—' }}</div>
     </div>    
 
     <div class="section">
-        <h4>II. Jadwal Kegiatan</h4>
-        <div><span class="label">Judul</span> <span class="content">: {{ $notulen->judul_rapat ?? '—' }}</span></div>
-        <div><span class="label">Tema</span> <span class="content">: {{ $notulen->tema_rapat ?? '—' }}</span></div>
-        <div><span class="label">Hari/Tanggal</span> 
-            <span class="content">: {{ $notulen->hari }}, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}</span>
-        </div>
-        <div><span class="label">Jam</span> 
-            <span class="content">: {{ $jam_mulai }} - {{ $jam_selesai }}</span>
-        </div>
-        <div><span class="label">Jenis Rapat</span> 
-            <span class="content">: {{ $notulen->jenisRapat->nama ?? '—' }}</span>
-        </div>
-        <div><span class="label">Tempat</span> <span class="content">: {{ $notulen->tempat_rapat }}</span></div>
-        <div><span class="label">Pemimpin Rapat</span> <span class="content">: {{ $notulen->pemimpin_rapat }}</span></div>
-        <div><span class="label">Peserta</span> <span class="content">: {{ $notulen->peserta_rapat }}</span></div>
+        <h3>II. Jadwal Kegiatan</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+            <tr>
+                <td style="width: 140px; font-weight: bold; vertical-align: top;">Judul</td>
+                <td style="width: 10px; vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen['judul_rapat'] ?? '—' }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Tema</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen->tema_rapat ?? '—' }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Hari/Tanggal</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen['hari'] ?? '—' }}, {{ \Carbon\Carbon::parse($notulen['tanggal'])->translatedFormat('d F Y') }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Jam</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $jam_mulai }} - {{ $jam_selesai }} WIB</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Jenis Rapat</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen->jenisRapat->nama ?? '—' }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Tempat</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen->tempat_rapat }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Pemimpin Rapat</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{{ $notulen->pemimpin_rapat }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; vertical-align: top;">Peserta</td>
+                <td style="vertical-align: top;">:</td>
+                <td style="vertical-align: top;">{!! nl2br(e($notulen->peserta_rapat)) !!}</td>
+            </tr>
+        </table>
     </div>
 
     @if($notulen->narasumber)
     <div class="section">
-        <h4>III. Narasumber</h4>
+        <h3>III. Narasumber</h3>
         <div>{!! nl2br(e($notulen->narasumber)) !!}</div>
     </div>
     @endif
 
     <div class="section">
-        <h4>IV. Isi Notulensi</h4>
+        <h3>IV. Isi Notulensi</h3>
         <div class="box"><pre>{{ $notulen->isi }}</pre></div>
     </div>
 
     @if($notulen->dokumentasi->count())
-    <div class="section dokumentasi">
-        <h4>V. Dokumentasi</h4>
-        <div class="foto-wrapper">
-            @foreach($notulen->dokumentasi as $foto)
-                <img src="{{ asset('storage/' . $foto->path) }}" class="foto">
-            @endforeach
+        <div class="section">
+            <h3>V. Dokumentasi</h3>
+            <table width="100%" style="border-collapse:collapse;">
+                @foreach ($notulen->dokumentasi->take(6)->chunk(2) as $baris)
+                    <tr>
+                        @foreach ($baris as $foto)
+                            <td style="width:50%; text-align:center; padding:6px;">
+                                <img src="{{ public_path('storage/' . $foto->path) }}" style="height:175px;"><br>
+                            </td>
+                        @endforeach
+                        @if ($baris->count() < 2)
+                            <td style="width:50%;"></td>
+                        @endif
+                    </tr>
+                @endforeach
+            </table>
         </div>
-    </div>
+    @else
+        <div class="section">
+            <h3>V. Dokumentasi</h3>
+            <p style="font-style: italic; color: #555;">Belum ada dokumentasi yang diunggah.</p>
+        </div>
     @endif
 
     <div class="section ttd">

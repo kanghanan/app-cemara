@@ -3,7 +3,7 @@
 @section('content')
 <div class="mb-4">
     <h4 class="fw-bold">Edit Profil</h4>
-    <p class="text-muted">Perbarui informasi akun Anda di sistem Cemara.</p>
+    <p class="text-muted">Perbarui informasi akun Anda di sistem <b>Cemara</b>.</p>
 </div>
 
 <div class="row g-4">
@@ -14,9 +14,9 @@
             <div class="mb-4 position-relative d-inline-block">
                 <img id="previewFoto" src="{{ $user->foto_url }}"
                      class="rounded-circle border" width="120" height="120" style="object-fit: cover;">
-                <label for="foto" class="position-absolute bottom-0 end-0 bg-light rounded-circle p-2 shadow-sm" style="cursor:pointer;">
+                {{--<label for="foto" class="position-absolute bottom-0 end-0 bg-light rounded-circle p-2 shadow-sm" style="cursor:pointer;">
                     <i class="bi bi-camera-fill text-dark"></i>
-                </label>
+                </label>--}}
                 <input type="file" name="photo" id="foto" class="d-none" accept="image/*">
                 @error('photo') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
             </div>

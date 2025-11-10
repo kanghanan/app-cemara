@@ -17,6 +17,17 @@
         @csrf
         @method('PUT')
 
+        {{-- Validasi --}}
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         {{-- Pendahuluan --}}
         <div class="mb-3">
             <label class="form-label"><b>Pendahuluan</b></label>
@@ -123,14 +134,15 @@
 
         {{-- Upload Dokumentasi Baru --}}
         <div class="mb-3">
-            <label class="form-label"><b>Upload Dokumentasi Baru (Max. 5 Foto)</b></label>
+            <label class="form-label"><b>Upload Dokumentasi Baru (Max. 6 Foto)</b></label>
             <div id="upload-container">
                 <div class="mb-2">
-                    <input type="file" name="dokumentasi[]" class="form-control" accept="image/*" multiple onchange="previewSingleImage(this)">
+                    <input type="file" name="dokumentasi[]" class="form-control" accept="image/*" multiple onchange="previewSingleImage(this)" data-input-id="input-0">
+                    <small class="text-muted file-name d-block mt-1"></small>
                 </div>
             </div>
-            <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addUploadField()">Tambah Foto</button>
-            <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2" style="position: relative; z-index: 0;"></div>
+            <button type="button" class="btn btn-sm btn-secondary mt-2" id="tambah-foto-btn" onclick="addUploadField()">Tambah Foto</button>
+            <div id="preview-container" class="mt-3 d-flex flex-wrap gap-2"></div>
         </div>
 
         {{-- Dokumentasi Tersimpan --}}
@@ -140,128 +152,114 @@
                 @foreach ($notulen->dokumentasi as $foto)
                     <div class="position-relative">
                         <img src="{{ asset('storage/' . $foto->path) }}" class="img-thumbnail" style="height:100px;">
-                        <form action="{{ route('dokumentasi.destroy', $foto->id) }}" method="POST" class="position-absolute top-0 end-0">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger">×</button>
-                        </form>
+                                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="hapusDokumentasi(this, {{ $foto->id }})">×</button>
+                        <small class="text-muted d-block text-center mt-1">{{ $foto->nama_file ?? basename($foto->path) }}</small>
                     </div>
                 @endforeach
             </div>
         @endif
     </form>
 
-        {{-- Tombol Aksi di luar form --}}
-        <div class="container mt-3">
-            <div class="d-flex justify-content-end gap-2">
-                <button type="submit" form="form-notulen" class="btn btn-success" title="Simpan perubahan notulen">
-                    <i class="bi bi-save"></i> Update
-                </button>
-                <a href="{{ route('notulen.index') }}" class="btn btn-secondary" title="Kembali ke daftar notulen">Batal</a>
-            </div>
+    {{-- Tombol Aksi --}}
+    <div class="container mt-3">
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit" form="form-notulen" class="btn btn-success" title="Simpan perubahan notulen">Update</button>
+            <a href="{{ route('notulen.index') }}" class="btn btn-secondary" title="Kembali ke daftar notulen">Batal</a>
         </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
-    function previewSingleImage(input) {
-        const container = document.getElementById('preview-container');
-        if (!container) return;
-
+    window.previewSingleImage = function(input) {
+        const previewContainer = document.getElementById('preview-container');
+        const inputId = input.dataset.inputId;
         const files = input.files;
-        const currentPreviews = container.querySelectorAll('.preview-wrapper').length;
 
-        for (let i = 0; i < files.length; i++) {
-            if (currentPreviews + i >= 5) {
-                alert("Maksimal 5 foto.");
-                break;
-            }
+        // Bersihkan preview lama untuk input ini
+        document.querySelectorAll(`.preview-wrapper[data-input-id="${inputId}"]`).forEach(el => el.remove());
 
+        for (const file of files) {
             const reader = new FileReader();
             reader.onload = e => {
                 const wrapper = document.createElement('div');
                 wrapper.className = 'preview-wrapper position-relative d-inline-block me-2 mb-2';
-
-                // Buat input file tersembunyi agar ikut dikirim
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'file';
-                hiddenInput.name = 'dokumentasi[]';
-                hiddenInput.style.display = 'none';
-
-                // Buat DataTransfer untuk menyimpan file
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(files[i]);
-                hiddenInput.files = dataTransfer.files;
-
-                wrapper.appendChild(hiddenInput);
-                wrapper.innerHTML += `
+                wrapper.dataset.inputId = inputId;
+                wrapper.innerHTML = `
                     <img src="${e.target.result}" class="img-thumbnail" style="height:100px;">
-                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="removeUploadField(this)">×</button>
-                `;
-                container.appendChild(wrapper);
+                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0" onclick="removePreview(this)">×</button>
+                    <small class="text-muted d-block text-center mt-1">${file.name}</small>`;
+                previewContainer.appendChild(wrapper);
             };
-            reader.readAsDataURL(files[i]);
+            reader.readAsDataURL(file);
         }
+    };
 
-        // Kosongkan input asli agar tidak double
-        input.value = '';
-    }
-
-    function removeUploadField(button) {
+    window.removePreview = function(button) {
         const wrapper = button.closest('.preview-wrapper');
         if (wrapper) wrapper.remove();
-    }
+    };
 
-    function addUploadField() {
+    window.hapusDokumentasi = function(button, fotoId) {
+        if (!confirm('Yakin ingin menghapus foto ini?')) return;
+        const wrapper = button.closest('.position-relative');
+        if (wrapper) wrapper.remove();
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'hapus_dokumentasi[]';
+        input.value = fotoId;
+        document.getElementById('form-notulen').appendChild(input);
+    };
+
+    window.addUploadField = function() {
         const container = document.getElementById('upload-container');
-        const previewContainer = document.getElementById('preview-container');
-        if (!container || !previewContainer) return;
+        const totalInputs = container.querySelectorAll('input[type="file"]').length;
+        const inputId = 'input-' + Date.now();
 
-        const currentFields = previewContainer.querySelectorAll('.preview-wrapper').length;
-
-        if (currentFields >= 5) {
-            alert("Maksimal 5 foto.");
+        if (totalInputs >= 6) {
+            alert("Maksimal 6 foto.");
             return;
         }
 
         const div = document.createElement('div');
         div.className = 'mb-2';
-        div.innerHTML = `<input type="file" class="form-control" accept="image/*" onchange="previewSingleImage(this)">`;
+        div.innerHTML = `
+            <input type="file" name="dokumentasi[]" class="form-control" accept="image/*" multiple onchange="previewSingleImage(this)" data-input-id="${inputId}">
+            <small class="text-muted file-name d-block mt-1"></small>
+        `;
         container.appendChild(div);
-    }
 
-    window.previewSingleImage = previewSingleImage;
-    window.removeUploadField = removeUploadField;
-    window.addUploadField = addUploadField;
-
+        if (totalInputs + 1 >= 6) {
+            document.getElementById('tambah-foto-btn').style.display = 'none';
+        }
+    };
 });
 </script>
 @endpush
+
 @push('style')
 <style>
-    .preview-wrapper {
-        display: inline-block;
-        max-width: 120px;
-        position: relative;
-    }
-
-    #preview-container {
-        max-height: 250px;
-        overflow-y: auto;
-        margin-bottom: 20px;
-        position: relative;
-        z-index: 0;
-    }
-
-    button[type="submit"] {
-        position: relative;
-        z-index: 9999;
-    }
-
-    form {
-        padding-bottom: 40px;
-    }
+.preview-wrapper {
+    display: inline-block;
+    max-width: 120px;
+    position: relative;
+}
+#preview-container {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 0;
+}
+button[type="submit"] {
+    position: relative;
+    z-index: 9999;
+}
+form {
+    padding-bottom: 40px;
+}
 </style>
 @endpush

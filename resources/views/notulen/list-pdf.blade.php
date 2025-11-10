@@ -53,10 +53,10 @@
         <tbody>
             @foreach($notulens as $index => $notulen)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
+                    <td class="text-center">{{ $index + 1 }}.</td>
                     <td>{{ \Carbon\Carbon::parse($notulen->tanggal)->format('d/m/Y') }}</td>
                     <td>{{ $notulen->judul_rapat }}</td>
-                    <td>{{ $notulen->tema_rapat }}</td>
+                    <td>{{ $notulen->tema_rapat}}</td>
                     <td>{{ $notulen->jenisRapat->nama ?? '-' }}</td>
                     <td>{{ $notulen->seksi->nama ?? '-' }}</td>
                 </tr>
@@ -70,7 +70,7 @@
             <td style="width: 70%; border: none;"></td>
             <td style="border: none; text-align: left;">
                 Rembang, {{ \Carbon\Carbon::now()->format('d F Y') }}<br>
-                <b>Kepala Seksi/Gara</b><br><br><br><br><br>
+                <b>Penanggungjawab</b><br><br><br><br><br>
                 <u><b>{{ $penandatangan->kasi ?? '-' }}</b></u><br>
                 NIP. {{ $penandatangan->nip ?? '-' }}
             </td>

@@ -41,11 +41,11 @@
     <table class="table table-bordered table-striped">
         <thead class="table-light">
             <tr>
-                <th style="width: 50px;">No</th>
+                <th style="width: 5%;">No</th>
                 <th>Nama</th>
                 <th>Role</th>
                 <th>Seksi</th>
-                <th style="width: 150px;">Aksi</th>
+                <th style="width: 10%;">Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -55,13 +55,22 @@
                     <td>{{ $user->name }}</td>
                     <td>{{ ucfirst($user->role) }}</td>
                     <td>{{ $user->seksi ?? '-' }}</td>
-                    <td>
-                        <a href="{{ route('user.edit', $user->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="{{ route('user.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin hapus user ini?')">
+                    <td class="text-center">
+                        {{-- Tombol Edit --}}
+                        <a href="{{ route('user.edit', $user->id) }}" class="btn btn-sm btn-warning" title="Edit">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        {{-- Form hapus tersembunyi --}}
+                        <form id="form-hapus-user-{{ $user->id }}" action="{{ route('user.destroy', $user->id) }}" method="POST" style="display:none;">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Hapus</button>
                         </form>
+
+                        {{-- Tombol Hapus pakai SweetAlert --}}
+                        <button type="button" class="btn btn-sm btn-danger" onclick="bukaModalHapusUser({{ $user->id }})" title="Hapus">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </td>
                 </tr>
             @empty
@@ -75,3 +84,25 @@
     </div>
 </div>
 @endsection
+@push
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function bukaModalHapusUser(id) {
+        Swal.fire({
+            title: 'Yakin ingin menghapus?',
+            text: 'User akan dihapus permanen.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: false,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById(`form-hapus-user-${id}`).submit();
+            }
+        });
+    }
+</script>
+@endpush

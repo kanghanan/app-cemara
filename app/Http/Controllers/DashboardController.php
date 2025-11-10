@@ -22,10 +22,10 @@ class DashboardController extends Controller
         }
 
         // Jumlah rapat terlaksana (semua role)
-        $jumlahRapatTerlaksana = Notulen::where('status', 'terlaksana')->count();
+        $rapatTerlaksana = Notulen::where('status', 'terlaksana')->count();
 
         // Jumlah rapat mendatang (semua role)
-        $jumlahRapatMendatang = Notulen::where('status', 'akan datang')->count();
+        $rapatAkanDatang = Notulen::where('status', 'akan datang')->count();
 
         // Statistik per seksi dan jenis (hanya untuk role tertentu)
         $rekapSeksi = collect();
@@ -46,8 +46,8 @@ class DashboardController extends Controller
         return view('dashboard.index', compact(
             'user',
             'jumlahNotulen',
-            'jumlahRapatTerlaksana',
-            'jumlahRapatMendatang',
+            'rapatTerlaksana',
+            'rapatAkanDatang',
             'rekapSeksi',
             'rekapJenis'
         ));

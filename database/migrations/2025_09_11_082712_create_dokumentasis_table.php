@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('path');
 
             // Caption opsional untuk deskripsi foto
-            $table->string('caption')->nullable();
+            $table->string('nama_file')->nullable();
 
             $table->timestamps();
         });

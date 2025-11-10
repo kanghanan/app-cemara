@@ -57,9 +57,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [NotulenController::class, 'index'])->name('notulen.index');
         Route::get('/create', [NotulenController::class, 'create'])->name('notulen.create');
         Route::post('/', [NotulenController::class, 'store'])->name('notulen.store');
-        Route::get('/{id}/edit', [NotulenController::class, 'edit'])->name('notulen.edit');
-        Route::put('/{id}', [NotulenController::class, 'update'])->name('notulen.update');
-        Route::delete('/{id}', [NotulenController::class, 'destroy'])->name('notulen.destroy');
+        Route::get('/{notulen}/edit', [NotulenController::class, 'edit'])->name('notulen.edit');
+        Route::put('/{notulen}', [NotulenController::class, 'update'])->name('notulen.update');
+        Route::delete('/{notulen}', [NotulenController::class, 'destroy'])->name('notulen.destroy');
 
         Route::post('/draft', [NotulenController::class, 'saveDraft'])->name('notulen.draft');
         Route::get('/rekap', [NotulenController::class, 'rekap'])->name('notulen.rekap');

@@ -1,0 +1,15 @@
+<div class="section" style="margin-top: 60px;">
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 50%; text-align: left;">
+                    <br>Kepala,<br><br><br><br>
+                    <u><b>Moh. Mukson</b></u>
+                </td>
+                <td style="width: 50%; text-align: left;">
+                    Rembang, {{ \Carbon\Carbon::parse($notulen->tanggal)->translatedFormat('d F Y') }}<br>
+                    Notulis,<br><br><br><br>
+                    <u><b>{{ $notulen->nama_notulis ?? '—' }}</b></u>
+                </td>
+            </tr>
+        </table>
+    </div>

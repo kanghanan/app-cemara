@@ -33,7 +33,8 @@ class Notulen extends Model
     // Relasi: satu notulen bisa memiliki banyak dokumentasi (foto)
     public function dokumentasi()
     {
-        return $this->hasMany(Dokumentasi::class, 'notulen_id');
+        //return $this->hasMany(Dokumentasi::class, 'notulen_id');
+        return $this->hasMany(Dokumentasi::class);
     }
 
     // Relasi: notulen dimiliki oleh satu user (notulis)
